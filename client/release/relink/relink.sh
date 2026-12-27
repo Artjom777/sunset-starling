@@ -49,10 +49,12 @@ m = json.load(open(p))
 for lib in m["libraries"]:
     if lib["file"] == lib_name:
         lib["sha256"] = h
-json.dump(m, open(p, "w", newline="\n"), indent=2)
+with open(p, "w", newline="\n") as out:
+    json.dump(m, out, indent=2)
 f = os.path.join(game, "files.sha256")
 if os.path.exists(f):
-    lines = [f"{h}  {lib_name}" if l.endswith("  " + lib_name) else l for l in open(f).read().splitlines()]
+    new = {lib_name: h, "native-mods.json": hashlib.sha256(open(p, "rb").read()).hexdigest()}
+    lines = [f"{new[n]}  {n}" if (n := l[66:]) in new else l for l in open(f).read().splitlines()]
     open(f, "w", newline="\n").write("\n".join(lines) + "\n")
 EOF
 echo "relink.sh: installed into $GAME (the original is $LIB.orig)"

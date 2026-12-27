@@ -303,8 +303,40 @@ VDIR=$(grep -o 'native-[0-9a-f]*-[0-9a-f]* built' "$WORK/native-build.log" | tai
 V=$LDATA/versions/$VDIR
 WARN=$(grep -A1 '^warning:' "$LDATA/native/build.log" | grep -c -- '-->' || true)
 say "built $VDIR in $BUILD_SECS s ($WARN rustc warnings)"
-BUILD=$(ls -dt "$LDATA"/native/prebuilt-build/rustc-"${REV:0:12}"-* | head -1)
-[ -d "$BUILD/patch-applied" ] || die "no woven patch workspace in $BUILD"
+# The build's own folder, found by the library it ships: the launcher keeps a folder per route, and an older build's may
+# lie beside it. rustc's route (rustc-<key>/) has the layout used below. A mod with registry dependencies (the Baritone
+# companion) goes through cargo (<key>/stage-*/ and <key>/target/): $WORK/registry-build gets the same layout from it.
+BUILD=
+for d in "$LDATA"/native/prebuilt-build/rustc-"${REV:0:12}"-*; do
+	[ -d "$d/patch-applied" ] && cmp -s "$d/$PATCH_LIB" "$V/$PATCH_LIB" && BUILD=$d
+done
+if [ -z "$BUILD" ]; then
+	PLAN=$(ls -t "$LDATA"/native/prebuilt-build/"${REV:0:12}"-*/stage-*/cargo-messages.jsonl 2>/dev/null | head -1) || true
+	[ -n "$PLAN" ] || die "no build folder holds the $PATCH_LIB of $VDIR"
+	RS=$(dirname "$PLAN")
+	for d in "$(dirname "$RS")"/target/*/release; do cmp -s "$d/$PATCH_LIB" "$V/$PATCH_LIB" && RT=$d; done
+	[ -n "${RT:-}" ] || die "$(dirname "$RS") did not build the $PATCH_LIB of $VDIR"
+	[ -d "$RS/fnr/patch-applied" ] || die "no woven patch workspace in $RS"
+	BUILD=$WORK/registry-build; rm -rf "$BUILD"; mkdir -p "$BUILD"
+	copy "$RS/fnr/patch-workspace" "$BUILD/patch-workspace"
+	copy "$RS/fnr/patch-applied" "$BUILD/patch-applied"
+	cp "$RS/src/lib.rs" "$BUILD/horizon_patch.rs"
+	cp "$RT"/libhorizon_patched*.rlib "$RT"/*.identity.json "$RT"/*$DLL "$BUILD/"
+	[ "$PLATFORM" != windows-x86_64 ] || cp "$RT"/lib*.dll.a "$BUILD/"
+	# The registry crates inside the companion's library: rustc wants their metadata when it links against it.
+	for r in "$RT"/deps/lib*.rlib; do case $(basename "$r") in libhorizon_patched*) ;; *) cp "$r" "$BUILD/" ;; esac; done
+	python3 - "$RS/rustc-plan.json" "$BUILD" <<'PY'
+import json, os, re, sys
+plan, out = json.load(open(sys.argv[1], encoding="utf-8")), sys.argv[2]
+for folder, crate in plan["crates"].items():
+    name = re.split(r"[\\/]", folder)[-1]
+    if name.startswith("horizon_patched"):
+        with open(os.path.join(out, name + ".externs"), "w", newline="\n") as f:
+            f.writelines(f"--extern\n{k}={v}\n" for k, v in crate["externs"].items())
+PY
+	ls "$BUILD"/horizon_patched*.externs >/dev/null || die "$RS/rustc-plan.json names no patched crates"
+fi
+say "patch sources and objects from $BUILD"
 RUST=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["rust"])' "$V/native-mods.json")
 python3 -c 'import json,sys;ids=[m["id"] for m in json.load(open(sys.argv[1]))["mods"]];sys.exit("sunset_baritone" not in ids)' "$V/native-mods.json" ||
 	die "native-build left out the Baritone companion (sunset_baritone): see $LDATA/native/build.log"
