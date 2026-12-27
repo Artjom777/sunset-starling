@@ -10,7 +10,10 @@ section of the version they build into the signed manifest, and the launcher sho
 
 ## Unreleased
 
+## 2.1.3
+
 ### New
+- **Controller support is new and was tested with a simulated pad only: nobody has tried it with a real controller or on Windows yet**
 - **Controllers: Sunset's menu works with a pad. The left stick moves Horizon's pointer, A clicks (held, it drags sliders and HUD elements), X opens settings, the right stick scrolls, Y brings up the on-screen keyboard and B goes back**
 - **Horizon's radial menu has a Sunset page after your own (hold D-pad Right, LB): its top slot opens the menu, no keyboard needed, and the modules ticked in ClickGUI > Radial modules (up to seven) switch on and off from it**
 - Binds take pad buttons, picked in the menu or typed (`.bind zoom padlb`), toggle or hold. A bound button no longer does its game action unless ClickGUI > Pad binds keep game action is on. Start and the button that opens the radial menu can't be bound
