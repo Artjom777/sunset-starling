@@ -72,7 +72,7 @@ pub(super) fn buttons(game: &Game<'_>, out: &mut Vec<String>) {
             out.push(format!("< Back to {}", m.category.label()));
             out.push(format!("{}: {}", m.name, on_off(m.on)));
             if s.binding == Some(i) {
-                out.push("Keybind: > press a key (Backspace: none) <".into());
+                out.push("Keybind: > press a key or a pad button (Backspace: none) <".into());
             } else {
                 out.push(format!("Keybind: {}", key_label(m.key.as_deref())));
             }
@@ -320,8 +320,9 @@ pub(super) fn sync_binds(game: &Game<'_>) {
         return;
     }
     with(|s| {
+        // (A pad's release always comes, through pad.rs.)
         let held = s.inputs.missing(|name| {
-            game.physical_keys.iter().any(|k| horizon_client::keybinds::key_name(*k) == Some(name))
+            name.starts_with("key.pad.") || game.physical_keys.iter().any(|k| horizon_client::keybinds::key_name(*k) == Some(name))
                 || game.physical_buttons.iter().any(|b| horizon_client::keybinds::mouse_name(*b) == name)
         });
         restore_holds(s, held);

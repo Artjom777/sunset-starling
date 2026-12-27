@@ -76,12 +76,14 @@ def same(a, b):
 
 
 # What the first run sets, as the config keeps it.
-WANT = {"sprint.on": "true", "killaura.range": "4.25", "killaura.key": "key.keyboard.r", "friends": "Zed"}
+WANT = {"sprint.on": "true", "killaura.range": "4.25", "killaura.key": "key.keyboard.r", "friends": "Zed",
+        "flight.key": "key.pad.lb", "clickgui.radialmodules": "Fullbright,Kill Aura"}
 try:
     launch()
     first = pairs(read(DATA + "/config"))
     check("first launch writes a config", any(k.endswith(".on") for k in first), "no config in " + DATA)
-    for line in (".t sprint", ".set killaura range 4.25", ".bind killaura r", ".friend add Zed"):
+    for line in (".t sprint", ".set killaura range 4.25", ".bind killaura r", ".friend add Zed", ".bind flight padlb",
+                 ".set clickgui radial modules Fullbright,Kill Aura"):
         say(line)
     changed = read(DATA + "/config")
     got = pairs(changed)

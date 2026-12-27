@@ -791,7 +791,7 @@ pub(super) fn run(game: &mut Game<'_>, args: &[&str]) {
                 return;
             }
             let Some(k) = args.get(2) else {
-                say(game, "Use .bind <module> <key or mouse1 to mouse5>, or none");
+                say(game, "Use .bind <module> <key, mouse1 to mouse5 or a pad button (pada, padlb, padup)>, or none");
                 return;
             };
             let key = if k.eq_ignore_ascii_case("none") {

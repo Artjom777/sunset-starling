@@ -43,6 +43,9 @@ pub(super) fn key_label(key: Option<&str>) -> String {
     match key {
         None => "None".into(),
         Some(k) => {
+            if let Some(label) = super::sunset_bind_state::pad_label(k) {
+                return label.to_owned();
+            }
             if let Some(button) = k.strip_prefix("key.mouse.") {
                 return format!("Mouse {}", match button {
                     "left" => "Left",

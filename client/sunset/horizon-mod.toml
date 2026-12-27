@@ -2829,3 +2829,172 @@ file = "crates/horizon-client/src/game.rs"
 name = "sunset_meshcache_atlas"
 source = "src/game/mc_atlas.rs"
 
+# Controllers (src/game/pad.rs): Horizon's pad pointer, on-screen keyboard and radial menu in Sunset.
+[[native.module]]
+id = "pad"
+file = "crates/horizon-client/src/game.rs"
+name = "sunset_pad"
+source = "src/game/pad.rs"
+
+[[native.mixin]]
+id = "pad_in_menu"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_in_menu"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_in_menu.rs"
+
+[[native.mixin]]
+id = "pad_pointer_screen"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_pointer_screen"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_pointer_screen.rs"
+
+[[native.mixin]]
+id = "pad_typing_screen"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_has_typing_screen"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_typing_screen.rs"
+
+[[native.mixin]]
+id = "pad_targets"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_all_targets"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_targets.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "pad_menu_button"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_menu_button"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_menu_button.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "Button", value = "button" },
+  { name = "down", ty = "bool", value = "down" },
+]
+
+[[native.mixin]]
+id = "pad_menu_frame"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_menu_frame"
+kind = "HEAD"
+helper = "src/mixins/pad_menu_frame.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "pad_pointer_step"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_pointer_step"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_pointer_step.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "event_loop", ty = "&dyn EventLoopCtl", value = "event_loop" },
+  { name = "button", ty = "Button", value = "button" },
+]
+
+[[native.mixin]]
+id = "pad_osk"
+target = "horizon_client::game::pad_menu::Game<'_>::pad_osk_output"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_osk.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "out", ty = "&osk::Output", value = "&out" },
+]
+
+[[native.mixin]]
+id = "pad_back"
+target = "horizon_client::game::pad::Game<'_>::pad_back"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_back.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "pad_button"
+target = "horizon_client::game::pad::Game<'_>::pad_button"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pad_button.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "Button", value = "button" },
+  { name = "down", ty = "bool", value = "down" },
+]
+
+[[native.mixin]]
+id = "radial_turn"
+target = "horizon_client::game::pad::radial_play::Game<'_>::pad_radial_turn"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_turn.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "forward", ty = "bool", value = "forward" },
+]
+
+[[native.mixin]]
+id = "radial_available"
+target = "horizon_client::game::pad::radial_play::Game<'_>::pad_radial_available_on"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_available.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "page", ty = "usize", value = "page" },
+]
+
+[[native.mixin]]
+id = "radial_fills"
+target = "horizon_client::game::pad::radial_play::Game<'_>::pad_radial_fills"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_fills.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "slot", ty = "usize", value = "slot" },
+]
+
+[[native.mixin]]
+id = "radial_narrate"
+target = "horizon_client::game::pad::radial_play::Game<'_>::pad_radial_narrate"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_narrate.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "now", ty = "Instant", value = "now" },
+]
+
+[[native.mixin]]
+id = "radial_commit"
+target = "horizon_client::game::pad::radial_play::Game<'_>::pad_radial_commit"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_commit.rs"
+bindings = [
+  { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+  { name = "by_a", ty = "bool", value = "by_a" },
+]
+
+[[native.mixin]]
+id = "radial_draw"
+target = "horizon_client::game::pad::radial_play::Game<'_>::draw_pad_radial"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/radial_draw.rs"
+bindings = [
+  { name = "game", ty = "&Game<'_>", value = "&*self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+]

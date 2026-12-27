@@ -13,9 +13,38 @@ pub(super) fn holds(module: &str) -> bool {
     )
 }
 
-// A key or button typed in a command (`r`, `rshift`, `f6`, `mouse4`, `key.keyboard.r`) as the game names it.
+// A controller's buttons: Horizon's name for each (a bind keeps "key.pad.<name>"), what the menu calls it, and other
+// names a command takes ("pad a", "padl3"). Start is no bind: it is always the pause menu.
+const PAD: [(&str, &str, &[&str]); 15] = [
+    ("south", "Pad A", &["a", "cross"]),
+    ("east", "Pad B", &["b", "circle"]),
+    ("west", "Pad X", &["x", "square"]),
+    ("north", "Pad Y", &["y", "triangle"]),
+    ("lb", "Pad LB", &["l1"]),
+    ("rb", "Pad RB", &["r1"]),
+    ("lt", "Pad LT", &["l2"]),
+    ("rt", "Pad RT", &["r2"]),
+    ("select", "Pad View", &["view", "back"]),
+    ("ls", "Pad L3", &["l3"]),
+    ("rs", "Pad R3", &["r3"]),
+    ("up", "D-pad Up", &["dpadup"]),
+    ("down", "D-pad Down", &["dpaddown"]),
+    ("left", "D-pad Left", &["dpadleft"]),
+    ("right", "D-pad Right", &["dpadright"]),
+];
+
+// What the menu calls a pad button's bind.
+pub(super) fn pad_label(key: &str) -> Option<&'static str> {
+    let name = key.strip_prefix("key.pad.")?;
+    PAD.iter().find(|(n, ..)| *n == name).map(|(_, label, _)| *label)
+}
+
+// A key or button typed in a command (`r`, `rshift`, `f6`, `mouse4`, `pada`, `key.keyboard.r`) as the game names it.
 pub(super) fn canonical(text: &str) -> Option<String> {
     let text = text.trim().to_ascii_lowercase();
+    if let Some(pad) = text.strip_prefix("key.pad.").or_else(|| text.strip_prefix("pad.")).or_else(|| text.strip_prefix("pad")) {
+        return PAD.iter().find(|(n, _, more)| *n == pad || more.contains(&pad)).map(|(n, ..)| format!("key.pad.{n}"));
+    }
     let mouse = match text.as_str() {
         "mouse1" | "mouseleft" | "lmb" | "key.mouse.1" | "key.mouse.left" => Some("left"),
         "mouse2" | "mouseright" | "rmb" | "key.mouse.2" | "key.mouse.right" => Some("right"),
@@ -156,10 +185,19 @@ mod tests {
             ("r", "key.keyboard.r"),
             ("kp1", "key.keyboard.keypad.1"),
             ("f6", "key.keyboard.f6"),
+            ("padA", "key.pad.south"),
+            ("pad.lb", "key.pad.lb"),
+            ("padl3", "key.pad.ls"),
+            ("paddpadup", "key.pad.up"),
+            ("key.pad.right", "key.pad.right"),
+            ("pagedown", "key.keyboard.page.down"),
         ] {
             assert_eq!(canonical(alias).as_deref(), Some(expected), "{alias}");
         }
         assert!(canonical("mouse0").is_none());
+        assert!(canonical("padstart").is_none() && canonical("key.pad.start").is_none() && canonical("pad").is_none());
+        assert_eq!(pad_label("key.pad.lb"), Some("Pad LB"));
+        assert_eq!(pad_label("key.keyboard.a"), None);
         assert!(canonical("key.mouse.unknown").is_none());
     }
 
