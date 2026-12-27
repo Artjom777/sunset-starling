@@ -438,7 +438,11 @@ pub(super) fn gui_press(game: &mut Game<'_>, button: winit::event::MouseButton) 
                         if m.name == "Xray" && m.p("List") == "Simple" {
                             super::sunset_picker::short_list(super::sunset_picker::VALUABLES)
                         } else {
-                            super::sunset_picker::open(game, k)
+                            let mut picker = super::sunset_picker::open(game, k);
+                            if k == super::sunset_picker::ListKind::Modules {
+                                picker.all = super::sunset_pad::choices(&s.modules);
+                            }
+                            picker
                         }
                     });
                     let draft = if list.is_some() { Draft::new("") } else { Draft::new(t) };

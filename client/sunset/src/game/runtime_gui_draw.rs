@@ -92,6 +92,7 @@ fn draw_picker(game: &Game<'_>, w: f32, h: f32, edit: &Editor, picker: &super::s
         pick::ListKind::Entities => "Search mobs",
         pick::ListKind::Particles => "Search particles",
         pick::ListKind::Players => "Search, or type a name to add",
+        pick::ListKind::Modules => "Search modules (the first seven ticked show)",
     };
     search_text(game, out, field, search, edit.draft.as_ref().map_or(0, Draft::caret), hint);
     let text = match &m.settings[edit.setting].value {
@@ -260,6 +261,7 @@ pub(super) fn list_count(kind: super::sunset_picker::ListKind, text: &str) -> St
         ListKind::Entities => ("mob", "mobs"),
         ListKind::Particles => ("particle", "particles"),
         ListKind::Players => ("player", "players"),
+        ListKind::Modules => ("module", "modules"),
     };
     match n {
         0 => "None".to_owned(),
@@ -330,6 +332,9 @@ pub(super) fn search_clear(w: f32) -> [f32; 4] {
 // What the keys and clicks do now, for the strip over the menu: while a bind waits for its key, with the Profiles
 // menu open, while searching, or else. The panels and the Dashboard say the same.
 pub(super) fn gui_hint(binding: bool, menu_open: bool, searching: bool) -> &'static str {
+    if let Some(hint) = super::sunset_pad::hint(binding, menu_open, searching) {
+        return hint;
+    }
     if binding {
         "Press a key or a mouse button   Esc: cancel   Backspace: clear the bind"
     } else if menu_open {

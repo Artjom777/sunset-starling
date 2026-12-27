@@ -5484,6 +5484,350 @@ def _():
                 + ("" if keys else " (the held key: no window, real keys)"))
 
 
+def pad(*words):
+    """Horizon's synthetic controller (horizon-ctl pad): buttons south east west north lb rb lt rt select start ls rs
+    up down left right with down, up or tap; stick left|right X Y (up is +1). It feeds the pad's state as a real one's
+    reader does, so everything past the USB/Bluetooth reading is the real path."""
+    return ctl("pad", *map(str, words))
+
+
+def pad_tap(button, ticks=3):
+    pad(button, "tap")
+    wait(ticks)
+
+
+def pad_menu():
+    """What the pad drives, from pad status: mode (pointer in Sunset's menu, focus with no menu open), pointer, keyboard."""
+    return pad("status")["menu"]
+
+
+def pad_point(x, y):
+    """The pad's pointer moved to a point (GUI pixels) with the left stick, in short pushes; where it ended."""
+    at = None
+    for _ in range(80):
+        at = pad_menu()["pointer"]
+        dx, dy = (x - at[0], y - at[1]) if at else (0, 40)
+        if at and abs(dx) < 3 and abs(dy) < 3:
+            break
+        far = max(abs(dx), abs(dy))
+        push = 1.0 if far > 60 else 0.55 if far > 15 else 0.3
+        pad("stick", "left", round(dx / far * push, 3), round(-dy / far * push, 3))
+        wait(1)
+        pad("stick", "left", 0, 0)
+    wait(2)
+    return pad_menu()["pointer"]
+
+
+# The right stick's push for each slot of the radial menu, clockwise from the top.
+RADIAL_STICK = [(0, 1), (0.7, 0.7), (1, 0), (0.7, -0.7), (0, -1), (-0.7, -0.7), (-1, 0), (-0.7, 0.7)]
+
+
+def pad_radial(slot, shot=None):
+    """Horizon's radial menu held open (D-pad Right), LB once round to its last page, which is Sunset's, slot chosen
+    with the right stick and let go. The radial's status while it was chosen."""
+    pad("right", "down")
+    wait(5)
+    pad_tap("lb")
+    pad("stick", "right", *RADIAL_STICK[slot])
+    wait(5)
+    seen = pad("status")["radial"]
+    if shot:
+        ctl("screenshot", shot)
+        time.sleep(2)
+    pad("right", "up")
+    wait(3)
+    pad("stick", "right", 0, 0)
+    wait(3)
+    return seen
+
+
+def controller_file():
+    """horizon-controller.txt as the game last wrote it ("" when it hasn't)."""
+    for r, _, fs in os.walk(session_dir()):
+        if "horizon-controller.txt" in fs:
+            with open(os.path.join(r, "horizon-controller.txt")) as f:
+                return f.read()
+    return ""
+
+
+def pad_shut():
+    """Sunset's menu shut with B (a search or a window first); whether it is."""
+    for _ in range(4):
+        if pad_menu()["mode"] != "pointer":
+            return True
+        pad_tap("east", 5)
+    return pad_menu()["mode"] != "pointer"
+
+
+@test("Controller (radial menu: Sunset's page opens the menu, chosen modules)")
+def _():
+    # On default settings, with no key pressed: D-pad Right held, LB, stick up, let go: Sunset's menu is open. Then
+    # Fullbright and Kill Aura on the page: slot 1 switches Fullbright on and off, slot 3 is empty and does nothing, a
+    # B while it is open cancels, and the game's own General page still works (its slots are Horizon's). Nothing of
+    # Sunset's is in horizon-controller.txt.
+    reset()
+    pages = pad("status")["radial"]["pages"]
+    opened_at = pad_radial(0)
+    opened = pad_menu()["mode"] == "pointer"
+    shut = pad_shut()
+    setting("clickgui", "radial modules", "Fullbright,Kill Aura")
+    was = is_on("Fullbright")
+    chosen = pad_radial(1, f"{SHOTS}/controller-radial.png")
+    switched = is_on("Fullbright") != was
+    pad_radial(1)
+    back = is_on("Fullbright") == was
+    runs = pad("status")["radial"]["run_count"]
+    empty = pad_radial(3)
+    nothing = pad("status")["radial"]["run_count"] == runs and pad_menu()["mode"] != "pointer"
+    # Cancelled with B before the opener comes up.
+    pad("right", "down")
+    wait(5)
+    pad_tap("lb")
+    pad("stick", "right", *RADIAL_STICK[1])
+    wait(4)
+    pad_tap("east")
+    pad("right", "up")
+    pad("stick", "right", 0, 0)
+    wait(4)
+    cancelled = is_on("Fullbright") == was
+    # RB once: Horizon's own second page, with its own slots.
+    pad("right", "down")
+    wait(5)
+    pad_tap("rb")
+    own = pad("status")["radial"]
+    pad_tap("east")
+    pad("right", "up")
+    wait(3)
+    clean_file = "sunset" not in controller_file().lower()
+    setting("clickgui", "radial modules", "")
+    ok = (opened_at["page"] == pages and opened and shut and switched and back and nothing and cancelled and own["page"] == 1
+          and chosen["available"][:3] == [True] * 3 and not empty["available"][3] and clean_file)
+    return ok, (f"page {opened_at['page']} of {pages} own; menu opened: {opened}, shut with B: {shut}; slot 1 switches Fullbright: "
+                f"{switched}, back: {back}; empty slot does nothing: {nothing}; B cancels: {cancelled}; RB turns to page {own['page']}; "
+                f"available {chosen['available']}; controller file has no Sunset: {clean_file}")
+
+
+@test("Controller (menu: pointer, clicks, slider, scroll, back)")
+def _():
+    # The menu open from the radial menu: the left stick moves the pointer to a row, A switches the module, X opens its
+    # settings, A held on Zoom's Zoom and the stick right drags the slider, the D-pad steps a row, the right stick
+    # scrolls a panel, a press outside does nothing, and B shuts it. The player never moves, jumps or attacks.
+    reset()
+    setting("clickgui", "settings", "Inline")
+    touched.add("zoom")
+    say(".reset zoom")
+    start = pos()
+    say(".menu zoom")
+    wait(5)
+    row = menu_row(3, 1)
+    at = pad_point(*row)
+    near = bool(at) and abs(at[0] - row[0]) < 5 and abs(at[1] - row[1]) < 5
+    pad_tap("south")
+    wait(2)
+    pad_tap("west")
+    before = saved_config().get("zoom.zoom")
+    pad_point(row[0], 32 + 16 + 28 + 14)
+    pad("south", "down")
+    wait(3)
+    pad("stick", "left", 0.8, 0)
+    wait(6)
+    pad("stick", "left", 0, 0)
+    wait(2)
+    pad("south", "up")
+    wait(4)
+    after = saved_config().get("zoom.zoom")
+    ctl("screenshot", f"{SHOTS}/controller-menu.png")
+    time.sleep(2)
+    a = pad_menu()["pointer"]
+    pad_tap("down", 6)
+    b = pad_menu()["pointer"]
+    stepped = b[1] - a[1]
+    shut = pad_shut()
+    on_now = is_on("Zoom")
+    moved = flat(start, pos())
+    # The wheel: Render's panel, longer than the screen, moves under the right stick (its rows' picture changes).
+    say(".menu")
+    wait(5)
+    pad_point(*menu_row(3, 5))
+    ctl("screenshot", f"{SHOTS}/controller-scroll0.png")
+    time.sleep(1)
+    pad("stick", "right", 0, -1)
+    wait(12)
+    pad("stick", "right", 0, 0)
+    wait(6)
+    ctl("screenshot", f"{SHOTS}/controller-scroll1.png")
+    time.sleep(2)
+    from PIL import Image, ImageChops
+    k = Image.open(f"{SHOTS}/controller-scroll0.png").width / gui_size()[0]
+    x = 2 + 3 * (panel_width() + 3)
+    box = tuple(round(v * k) for v in (x, 110, x + panel_width() - 8, 200))
+    one, two = (Image.open(f"{SHOTS}/controller-scroll{n}.png").convert("L").crop(box) for n in (0, 1))
+    scrolled = sum(1 for p in ImageChops.difference(one, two).tobytes() if p > 60) > 60
+    shut = pad_shut() and shut
+    still = state()["player"]["position"][1] - start[1]
+    ok = near and on_now and before != after and float(after or 0) > 3 and stepped > 8 and scrolled and shut and moved < 0.05 and abs(still) < 0.05
+    return ok, (f"pointer {at} for {row}; A turned Zoom on: {on_now}; Zoom {before} -> {after}; D-pad down {stepped:.1f} px; "
+                f"scrolled: {scrolled}; shut with B: {shut}; player moved {moved:.2f}, {still:.2f} up")
+
+
+@test("Controller (binds: picker, no game action, hold, clearing, saved)")
+def _():
+    # Fullbright's Bind row in the menu, A, then a button. The radial menu's opener is refused, Start leaves the bind,
+    # A binds (saved as key.pad.south), and A in the world then switches Fullbright without a jump; with ClickGUI's Pad
+    # binds keep game action it does both. The bound button chosen again clears it, and A jumps again. A Hold bind on
+    # LB (HUD) is on only while it is down and does not step the hotbar; RB, bound to nothing, still does.
+    reset()
+    setting("clickgui", "settings", "Inline")
+
+    def key():
+        return saved_config().get("fullbright.key")
+
+    def choose(*buttons):
+        say(".menu fullbright")
+        wait(5)
+        if not choose.open:
+            pad_point(*menu_row(3, 1))
+            pad_tap("west")
+            choose.open = True
+        pad_point(*menu_row(3, 2))
+        pad_tap("south")
+        for b in buttons:
+            pad_tap(b)
+        shut = pad_shut()
+        wait(2)
+        return shut
+
+    choose.open = False
+
+    def press(button):
+        """The highest the player gets above the platform with the button held a moment."""
+        base = pos()[1]
+        pad(button, "down")
+        top = 0
+        for _ in range(8):
+            wait(1)
+            top = max(top, pos()[1] - base)
+        pad(button, "up")
+        wait(12)
+        return top
+
+    say(".bind fullbright none")
+    was = is_on("Fullbright")
+    refused = choose("right", "start") and key() in (None, "none")
+    bound = choose("south") and key() == "key.pad.south"
+    listed = next((l for l in said_after(".binds") if l.startswith("Fullbright:")), "")
+    quiet = press("south")
+    switched = is_on("Fullbright") != was
+    setting("clickgui", "pad binds keep game action", "true")
+    jumped = press("south")
+    both = is_on("Fullbright") == was
+    setting("clickgui", "pad binds keep game action", "false")
+    cleared = choose("south") and key() in (None, "none")
+    free = press("south")
+    untouched = is_on("Fullbright") == was
+    # Hold, on LB.
+    slot = lambda: state().get("selected")
+    ctl("key", "4", "tap")
+    wait(2)
+    say(".bind hud padlb")
+    setting("hud", "bind mode", "Hold")
+    say(".t hud")
+    wait(5)
+    first = slot()
+    off = not watermark()
+    pad("lb", "down")
+    wait(5)
+    held = watermark()
+    pad("lb", "up")
+    wait(5)
+    let_go = not watermark()
+    same = slot() == first
+    pad_tap("rb")
+    stepped = slot() != first
+    say(".t hud")
+    say(".bind hud none")
+    if is_on("Fullbright") != was:
+        say(".t fullbright")
+    ok = (refused and bound and listed == "Fullbright: Pad A" and quiet < 0.1 and switched and jumped > 0.4 and both and cleared
+          and free > 0.4 and untouched and off and held and let_go and same and stepped)
+    return ok, (f"opener refused, Start cancels: {refused}; bound: {bound} ({listed}); A switches: {switched}, up {quiet:.2f}; keeping "
+                f"the game's action: {both}, up {jumped:.2f}; cleared: {cleared}, up {free:.2f}, module left: {untouched}; Hold on LB: off "
+                f"{off}, held {held}, let go {let_go}; hotbar stays {same} ({first}), RB steps it {stepped}")
+
+
+@test("Controller (on-screen keyboard: search, a text setting)")
+def _():
+    # Y in the menu opens Horizon's keyboard; its first key goes into the search (seen by B clearing it before it shuts
+    # the menu). A click on a text setting (Spam's Messages) opens the keyboard by itself: X there deletes the last
+    # letter, A types the key under its focus, and Start (Done) applies it, with the keyboard gone and the menu still open.
+    reset()
+    setting("clickgui", "settings", "Inline")
+    say(".menu")
+    wait(5)
+    pad_tap("north", 5)
+    up = pad_menu()["keyboard"]
+    pad_tap("south", 5)
+    ctl("screenshot", f"{SHOTS}/controller-keyboard.png")
+    time.sleep(1)
+    pad_tap("east", 5)
+    down = not pad_menu()["keyboard"]
+    # The search has a letter: the first B clears it, the second shuts the menu.
+    pad_tap("east", 5)
+    kept = pad_menu()["mode"] == "pointer"
+    pad_tap("east", 8)
+    shut = pad_menu()["mode"] != "pointer"
+    touched.add("spam")
+    say(".reset spam")
+    say(".set spam messages hey")
+    say(".menu spam")
+    wait(5)
+    pad_point(*menu_row(2, 1))
+    pad_tap("west")
+    pad_point(*menu_row(2, 3))
+    pad_tap("south", 5)
+    typing = pad_menu()["keyboard"]
+    pad_tap("west")
+    pad_tap("south")
+    pad_tap("start", 5)
+    text = saved_config().get("spam.messages")
+    done = not pad_menu()["keyboard"] and pad_menu()["mode"] == "pointer"
+    pad_shut()
+    ok = up and down and kept and shut and typing and text == "heq" and done
+    return ok, (f"Y opens the keyboard: {up}; B shuts it: {down}, then clears the search: {kept}, then shuts the menu: {shut}; "
+                f"Messages opens it: {typing}, hey less a letter and q: {text!r}, Done leaves the menu: {done}")
+
+
+@test("Controller (HUD element dragged)")
+def _():
+    # With the menu open, A held on the Armor HUD (bottom right) and the left stick drag it away; let go, it stays.
+    hud_scene()
+    w, h = hud_size()
+    wear()
+    setting("hud", "armor hud position", "Bottom right")
+    setting("hud", "armor hud", "true")
+    say(".menu")
+    wait(8)
+    at = pad_point(w - 40, h - 12)
+    pad("south", "down")
+    wait(3)
+    pad("stick", "left", -0.8, 0.6)
+    wait(12)
+    pad("stick", "left", 0, 0)
+    wait(3)
+    pad("south", "up")
+    wait(4)
+    end = pad_menu()["pointer"]
+    place = saved_config().get("hud.armorhudposition")
+    pad("stick", "left", 0, -1)
+    wait(6)
+    pad("stick", "left", 0, 0)
+    wait(3)
+    kept = {k: v for k, v in saved_config().items() if k.startswith("hud.armorhud")}
+    shut = pad_shut()
+    ok = place == "Custom" and end[0] < at[0] - 30 and end[1] < at[1] - 20 and shut
+    return ok, f"pointer {at} -> {end}; Position {place}; {kept}; shut: {shut}"
+
+
 @test("Click GUI (settings window, typed numbers)")
 def _():
     def esc():

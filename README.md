@@ -98,6 +98,10 @@ then run `sh install.sh sunset-1.2.1.hnmod` (on Windows, `install.ps1` from the 
 Press <kbd>`</kbd> (under <kbd>Esc</kbd>) or <kbd>Right Shift</kbd> in game to open the menu. Both keys can be
 changed in Options > Mods > Sunset. Changes are saved as you make them.
 
+With a controller, hold the radial menu's button (D-pad Right), press LB for the Sunset page and push the stick up. In
+the menu the left stick moves the pointer, A clicks, X opens settings, the right stick scrolls, Y types and B goes back.
+Pad buttons can be binds, and ClickGUI > Radial modules puts modules on the Sunset page.
+
 ### In the menu
 
 | Do this | To |
@@ -149,7 +153,7 @@ and setting names, the start of the name is enough.
 | `.t <module>` | turn a module on or off: `.t killaura` |
 | `.set <module> <setting> <value>` | change a setting: `.set killaura range 4` |
 | `.settings <module>` | show a module's settings |
-| `.bind <module> <key>` | bind a key or mouse button: `.bind zoom mouse4`, `.bind zoom none` |
+| `.bind <module> <key>` | bind a key, mouse or pad button: `.bind zoom mouse4`, `.bind zoom padlb`, `.bind zoom none` |
 | `.reset <module>` | put a module back to its defaults |
 | `.modules`, `.binds` | list modules, list binds |
 | `.friend <add/remove/list>` | friends are never targeted by combat modules |

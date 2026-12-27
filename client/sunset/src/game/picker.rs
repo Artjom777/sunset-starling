@@ -14,6 +14,7 @@ pub(super) enum ListKind {
     Entities,
     Particles,
     Players,
+    Modules,
 }
 
 // What a text setting lists, by its name (and module, for the white and black lists); None: free text.
@@ -23,6 +24,7 @@ pub(super) fn list_kind(module: &str, setting: &str) -> Option<ListKind> {
         "Entities" | "Hit entities" | "Use entities" => Some(ListKind::Entities),
         "Particles" => Some(ListKind::Particles),
         "Friends" => Some(ListKind::Players),
+        super::sunset_pad::LIST => Some(ListKind::Modules),
         "Items" | "Item list" | "Selected weapon types" => Some(ListKind::Items),
         "Whitelist" | "Blacklist" if matches!(module, "Auto Eat" | "Auto Tool") => Some(ListKind::Items),
         "Whitelist" | "Blacklist" => Some(ListKind::Blocks),
@@ -80,6 +82,8 @@ pub(super) fn open(game: &Game<'_>, kind: ListKind) -> Picker {
             .collect(),
         ListKind::Particles => horizon_client::particles::ParticleType::ALL.iter().map(|t| t.name().into()).collect(),
         ListKind::Players => online().into_iter().map(|(name, _)| name.into()).collect(),
+        // The click that opens it has the modules, and puts them in (sunset_pad::choices).
+        ListKind::Modules => Vec::new(),
     };
     names.retain(|n| !matches!(&**n, "air" | "cave_air" | "void_air"));
     names.sort();
@@ -129,7 +133,7 @@ pub(super) fn icon(game: &Game<'_>, picker: &Picker, name: &str, at: [f32; 2], s
         }
         ListKind::Entities => item(&format!("{name}_spawn_egg")),
         ListKind::Items => item(name),
-        ListKind::Particles => None,
+        ListKind::Particles | ListKind::Modules => None,
         ListKind::Players => {
             let skin = online().into_iter().find(|(n, _)| n == name).map_or_else(|| STEVE.to_owned(), |(_, skin)| skin);
             return Some(Shape::Face(skin, at, size));

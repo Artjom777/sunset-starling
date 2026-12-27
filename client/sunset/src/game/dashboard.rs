@@ -1119,6 +1119,10 @@ pub(super) fn back(s: &State, game: &Game<'_>, hover: Option<Hit>, px: f32, out:
     let hint = super::sunset::gui_hint(binding, menu_open, searching && enter);
     let hint = match (legacy(), searching && !finds && !binding && !menu_open) {
         (true, _) => hint.to_owned(),
+        // The pad's buttons, as short.
+        _ if !binding && !menu_open && super::sunset_pad::driving() => {
+            if searching { "A: click   Y: keyboard   B: clear the search" } else { "A: click   Y: search   B: close" }.to_owned()
+        }
         (false, true) => "Esc: clear the search".to_owned(),
         (false, false) if binding || menu_open => hint.strip_prefix("Press a key or a mouse button   ").unwrap_or(hint).to_owned(),
         // The keys only (a click on a row and its switch say what they do themselves); while searching, Esc empties

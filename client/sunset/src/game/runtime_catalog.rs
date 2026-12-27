@@ -255,7 +255,11 @@ pub(super) fn defaults() -> Vec<Module> {
             .num("Background dim", 35.0, 0.0, 100.0, 5.0)
             .bool("Menu dim", true)
             .bool("Inventory blur", false)
-            .text("Friends", ""),
+            .text("Friends", "")
+            // Controllers (pad.rs): the modules on Sunset's page of Horizon's radial menu, and whether a pad button bound
+            // to a module still does what it does in the game.
+            .text(super::sunset_pad::LIST, "")
+            .bool(super::sunset_pad::KEEP_ACTION, false),
         // Sections as Rise's Interface groups them; setting names are what configs and profiles keep, so a move
         // between sections changes nothing saved.
         Module::new("HUD", Render, "On-screen info.")
