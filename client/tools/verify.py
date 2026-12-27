@@ -2159,9 +2159,10 @@ def _():
     say(".profile load pp-blatant")
     wait(20)
     b = now()
-    out.append(("load keeps", b.get("scaffold.preset") == "Blatant" and b.get("scaffold.movementcorrection") == "Off"
+    out.append(("load keeps", b.get("scaffold.preset") == "Custom" and b.get("scaffold.movementcorrection") == "Off"
                 and b.get("scaffold.samey") == "On" and b.get("scaffold.keepy") == "Off"))
-    # Kill Aura off: a hand pick fills in; then a profile with Ghost and a Range of its own keeps that Range.
+    # Kill Aura off: a hand pick fills in; then a profile with Ghost and a Range of its own keeps that Range and, like
+    # Scaffold's above, becomes Custom (State::fill_picked_presets).
     setting("killaura", "preset", "Custom")
     setting("killaura", "range", "4")
     wait(3)
@@ -2178,7 +2179,7 @@ def _():
     say(".profile load pp-ghost")
     wait(20)
     d = now()
-    out.append(("aura load keeps", d.get("killaura.preset") == "Ghost" and same_value(d.get("killaura.range", ""), "5")))
+    out.append(("aura load keeps", d.get("killaura.preset") == "Custom" and same_value(d.get("killaura.range", ""), "5")))
     # Inventory Manager: the same.
     setting("inventorymanager", "preset", "Mining")
     wait(3)
