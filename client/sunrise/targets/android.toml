@@ -1,9 +1,8 @@
-# Other Sunrise-based Android launchers and ports that load native .smod mods
-# (Starling forks and compatible launchers).
+# Other Android launchers and ports that load Horizon .hmod native mods.
 name = "Android launchers"
 applies_to = "compatible Android launchers"
 platform = "android"
-format = "smod"
+format = "hmod"
 icon = false
 skip_modules = []
 skip_mixins = []

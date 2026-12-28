@@ -110,31 +110,29 @@ The Horizon launcher and release pipeline stay unchanged.
 
 ### Android: Starling and other Horizon-compatible launchers
 
-Starling 0.9 and later are built on Sunrise and load Sunrise native mods: a flat `.smod` package with
-`sunrise-mod.toml` (`[native] sunrise`), `Cargo.toml` and Rust sources. The `starling` and `android` targets
-build that native mod package from the Sunrise port.
+Starling 0.9 and later load Horizon native mods: a flat `.hmod` package with `horizon-mod.toml`
+(`[native] horizon`), `Cargo.toml` and Rust sources. The `starling` and `android` targets build that native mod
+package from `client/sunset`.
 
 1. Build the archive and copy it to the phone (or download it there):
 
    ```sh
-   python client/tools/sunrise.py dist/sunset-starling.smod --target starling
+   python client/tools/sunrise.py dist/sunset-starling.hmod --target starling
    ```
 
-2. Open the `.smod` with Starling or the other launcher. It shows up under **Options > Mods** as a native mod.
+2. Open the `.hmod` with Starling or the other launcher. It shows up under **Options > Mods** as a native mod.
 3. Turn Sunset on and tap **Compile**. Starling's build service compiles the native mods for the exact app
    build and the phone restarts with that library. It needs a connection, 64-bit ARM, and a new Compile after
    each launcher update. The first Compile can take minutes while the build service wakes.
 4. In a world, open chat with the on-screen chat button and type `.menu` to open Sunset's menu. A keyboard or
 gamepad can also use Right Shift and the controller bindings where the game supports them.
 
-For another Sunrise-based Android launcher, build with `--target android`. Older Horizon-based Android
-launchers that load `.hmod` need a target TOML file with `format = "hmod"` passed to `--target`; that writes the
-Horizon `.hmod` package from `client/sunset` instead. `.hnmod` bundles, content-only packages and Java mods do
-not load as native mods in Starling.
+For another Android launcher, build with `--target android`. `.hnmod` bundles, content-only packages and Java
+mods do not load as native mods in Starling.
 
-The `.smod` layout, manifest, sources and line endings are checked offline. Starling's build service and the
+The `.hmod` layout, manifest, sources and line endings are checked offline. Starling's build service and the
 touch UI were not run by the Sunset repository checks, so a device test with the target launcher is still
-needed. Starling builds on its own Sunrise commit and may repin or adapt the package; check its Compile log
+needed. Starling builds on its own Horizon commit and may repin or adapt the package; check its Compile log
 for the error if the API changed.
 
 

@@ -130,35 +130,33 @@ class SunriseTests(unittest.TestCase):
                 sunrise.generate(archive)
             self.assertEqual(sunrise.read(sunrise.SOURCE / "horizon-mod.toml"), self.text)
 
-    def test_starling_and_android_targets_make_native_smods(self):
+    def test_starling_and_android_targets_make_native_hmods(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, label in (("starling", "Starling on Android"),
                                 ("android", "compatible Android launchers")):
                 with self.subTest(target=name):
-                    archive = root / f"{name}.smod"
+                    archive = root / f"{name}.hmod"
                     mod = sunrise.generate(archive, target=name)
                     self.assertIn(f"for {label}", mod["description"])
                     self.assertEqual(mod["id"], "sunset")
                     self.assertEqual(mod["native"]["game"], "26.3")
-                    self.assertEqual(mod["native"]["sunrise"], self.pin["sunrise"])
-                    self.assertNotIn("horizon", mod["native"])
+                    self.assertEqual(mod["native"]["horizon"], "9defaa04337e68d6f368842491834af7bc5727f9")
                     target_data = tomllib.loads(sunrise.read(sunrise.PORT / "targets" / f"{name}.toml"))
                     self.assertEqual(target_data["platform"], "android")
-                    self.assertEqual(target_data["format"], "smod")
+                    self.assertEqual(target_data["format"], "hmod")
                     with zipfile.ZipFile(archive) as z:
                         self.assertIsNone(z.testzip())
-                        self.assertEqual(tomllib.loads(z.read("sunrise-mod.toml").decode()), mod)
+                        self.assertEqual(tomllib.loads(z.read("horizon-mod.toml").decode()), mod)
                         names = set(z.namelist())
-                        self.assertTrue({"sunrise-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
-                        self.assertIn("sunrise-mod-api", tomllib.loads(z.read("Cargo.toml").decode())["dependencies"])
-                        self.assertTrue({"src/game/runtime.rs", "src/mixins/tick.rs"} <= names)
+                        self.assertTrue({"horizon-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
                         self.assertTrue(any(f.endswith(".ttf") for f in names))
-                        self.assertFalse(any(f in names for f in ("horizon-mod.toml", "icon.png")))
-                        self.assertNotIn(b"\r\n", z.read("sunrise-mod.toml"))
+                        self.assertFalse("sunrise-mod.toml" in names)
+                        self.assertFalse("icon.png" in names)
+                        self.assertNotIn(b"\r\n", z.read("horizon-mod.toml"))
                     self.assertEqual(z.namelist(), sorted(z.namelist()))
-            with self.assertRaisesRegex(ValueError, "writes a .smod"):
-                sunrise.generate(root / "wrong.hmod", target="starling")
+            with self.assertRaisesRegex(ValueError, "writes a .hmod"):
+                sunrise.generate(root / "wrong.smod", target="starling")
 
     def test_custom_hmod_target(self):
         with tempfile.TemporaryDirectory() as tmp:

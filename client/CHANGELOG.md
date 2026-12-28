@@ -11,7 +11,7 @@ section of the version they build into the signed manifest, and the launcher sho
 ## Unreleased
 
 ### New
-- The Sunrise port has target profiles: `--target starling` and `--target android` build Sunrise native `.smod` packages (Rust sources with `[native] sunrise`) for Starling 0.9+ and compatible Android launchers, `--target PATH.toml` accepts a launcher's own target file (including `format = "hmod"` for older Horizon-based Android ports), and the default `sunrise` target builds the desktop `.smod` (package layout checked offline; not yet tested on an Android device)
+- The Sunrise port has target profiles: `--target starling` and `--target android` build Horizon native `.hmod` packages (Rust sources with `[native] horizon`) for Starling 0.9+ and compatible Android launchers, `--target PATH.toml` accepts a launcher's own target file, and the default `sunrise` target builds the desktop `.smod` (package layout checked offline; not yet tested on an Android device)
 
 ## 2.1.3
 

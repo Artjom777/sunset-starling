@@ -1,9 +1,9 @@
-# Starling 0.9 and later are built on Sunrise and load Sunrise native mods:
-# a flat .smod package with sunrise-mod.toml, Cargo.toml and Rust sources.
+# Starling and other Android launchers load Horizon native mods: a flat .hmod
+# package with horizon-mod.toml, Cargo.toml and Rust sources.
 name = "Starling"
 applies_to = "Starling on Android"
 platform = "android"
-format = "smod"
+format = "hmod"
 icon = false
 skip_modules = []
 skip_mixins = []
