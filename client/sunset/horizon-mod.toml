@@ -15,1398 +15,1398 @@ mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
 
 [[native.module]]
 id = "compat"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_compat"
 source = "src/game/compat.rs"
 
 # Moved up from the crates below the game: support modules may only go into the game crate now.
 [[native.module]]
 id = "tab_modes"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_tab_modes"
 source = "src/game/tab_modes.rs"
 
 [[native.module]]
 id = "streamer_names"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_streamer"
 source = "src/game/streamer_names.rs"
 
 [[native.module]]
 id = "crosshair_flags"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_crosshair_flags"
 source = "src/game/crosshair_flags.rs"
 
 [[native.module]]
 id = "scoreboard_pos"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scoreboard_pos"
 source = "src/game/scoreboard_pos.rs"
 
 [[native.module]]
 id = "hunger_flags"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hunger"
 source = "src/game/hunger_flags.rs"
 
 [[native.module]]
 id = "mod_rows"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_mod_rows"
 source = "src/game/mod_rows.rs"
 
 [[native.module]]
 id = "owned_clicks"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_owned_clicks"
 source = "src/game/input_queue.rs"
 
 [[native.module]]
 id = "packets"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_packets"
 source = "src/game/packet_tap.rs"
 
 [[native.module]]
 id = "ore_sim_source"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_ore_sim_source"
 source = "src/game/ore_sim_source.rs"
 
 [[native.module]]
 id = "atmosphere_renderer"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_atmosphere_renderer"
 source = "src/game/atmosphere_renderer.rs"
 
 [[native.module]]
 id = "bed_breaker"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_bed_breaker"
 source = "src/game/bed_breaker.rs"
 
 [[native.module]]
 id = "atmosphere_shader"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_atmosphere_shader"
 source = "src/game/atmosphere_shader.rs"
 
 [[native.module]]
 id = "hand_view_flags"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hand_view"
 source = "src/game/hand_view.rs"
 
 [[native.module]]
 id = "font_flags"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_font"
 source = "src/game/font.rs"
 
 [[native.module]]
 id = "baritone_controller"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_baritone"
 source = "src/game/baritone.rs"
 
 [[native.module]]
 id = "movement_owner"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_movement_owner"
 source = "src/game/movement_owner.rs"
 
 [[native.module]]
 id = "baritone_actions"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_baritone_actions"
 source = "src/game/baritone_actions.rs"
 
 [[native.module]]
 id = "baritone_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_baritone_remote"
 source = "src/game/baritone_remote.rs"
 
 [[native.module]]
 id = "baritone_targets"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_baritone_targets"
 source = "src/game/baritone_targets.rs"
 
 [[native.module]]
 id = "baritone_draw"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_baritone_draw"
 source = "src/game/baritone_draw.rs"
 
 [[native.module]]
 id = "gui_move"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_gui_move"
 source = "src/game/gui_move.rs"
 
 [[native.module]]
 id = "gui_move_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_gui_move_policy"
 source = "src/game/gui_move_policy.rs"
 
 [[native.module]]
 id = "gui_move_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_gui_move_remote"
 source = "src/game/gui_move_remote.rs"
 
 [[native.module]]
 id = "click_clock"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_click_clock"
 source = "src/game/click_clock.rs"
 
 [[native.module]]
 id = "autoclicker"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_autoclicker"
 source = "src/game/autoclicker.rs"
 
 [[native.module]]
 id = "antibot_state"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_antibot_state"
 source = "src/game/antibot_state.rs"
 
 [[native.module]]
 id = "antibot"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_antibot"
 source = "src/game/antibot.rs"
 
 [[native.module]]
 id = "runtime"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset"
 source = "src/game/runtime.rs"
 
 [[native.module]]
 id = "runtime_module"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_module"
 source = "src/game/runtime_module.rs"
 
 [[native.module]]
 id = "runtime_catalog"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_catalog"
 source = "src/game/runtime_catalog.rs"
 
 [[native.module]]
 id = "runtime_state"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_state"
 source = "src/game/runtime_state.rs"
 
 [[native.module]]
 id = "runtime_config"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_config"
 source = "src/game/runtime_config.rs"
 
 [[native.module]]
 id = "runtime_helpers"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_helpers"
 source = "src/game/runtime_helpers.rs"
 
 [[native.module]]
 id = "runtime_menu"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_menu"
 source = "src/game/runtime_menu.rs"
 
 [[native.module]]
 id = "runtime_tick"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_tick"
 source = "src/game/runtime_tick.rs"
 
 [[native.module]]
 id = "runtime_player"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_player"
 source = "src/game/runtime_player.rs"
 
 [[native.module]]
 id = "runtime_inventory"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_inventory"
 source = "src/game/runtime_inventory.rs"
 
 [[native.module]]
 id = "runtime_world"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_world"
 source = "src/game/runtime_world.rs"
 
 [[native.module]]
 id = "runtime_movement"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_movement"
 source = "src/game/runtime_movement.rs"
 
 [[native.module]]
 id = "runtime_combat"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_combat"
 source = "src/game/runtime_combat.rs"
 
 [[native.module]]
 id = "runtime_packets"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_packets"
 source = "src/game/runtime_packets.rs"
 
 [[native.module]]
 id = "runtime_commands"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_commands"
 source = "src/game/runtime_commands.rs"
 
 [[native.module]]
 id = "runtime_draw"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_draw"
 source = "src/game/runtime_draw.rs"
 
 [[native.module]]
 id = "runtime_hud"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_hud"
 source = "src/game/runtime_hud.rs"
 
 [[native.module]]
 id = "runtime_overlays"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_overlays"
 source = "src/game/runtime_overlays.rs"
 
 [[native.module]]
 id = "runtime_gui"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_gui"
 source = "src/game/runtime_gui.rs"
 
 [[native.module]]
 id = "runtime_gui_input"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_gui_input"
 source = "src/game/runtime_gui_input.rs"
 
 [[native.module]]
 id = "runtime_gui_draw"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_gui_draw"
 source = "src/game/runtime_gui_draw.rs"
 
 [[native.module]]
 id = "runtime_tests"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_runtime_tests"
 source = "src/game/runtime_tests.rs"
 
 [[native.module]]
 id = "movement"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_movement"
 source = "src/game/movement.rs"
 
 [[native.module]]
 id = "legacy_speed"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_legacy_speed"
 source = "src/game/legacy_speed.rs"
 
 [[native.module]]
 id = "autoblock"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_autoblock"
 source = "src/game/autoblock.rs"
 
 [[native.module]]
 id = "rotation"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_rotation"
 source = "src/game/rotation.rs"
 
 [[native.module]]
 id = "util"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_util"
 source = "src/game/util.rs"
 
 [[native.module]]
 id = "bind_state"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_bind_state"
 source = "src/game/bind_state.rs"
 
 [[native.module]]
 id = "text_edit"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_text_edit"
 source = "src/game/text_edit.rs"
 
 [[native.module]]
 id = "command_complete"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_command_complete"
 source = "src/game/command_complete.rs"
 
 [[native.module]]
 id = "chat_suggest"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_chat_suggest"
 source = "src/game/chat_suggest.rs"
 
 [[native.module]]
 id = "dashboard"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_dashboard"
 source = "src/game/dashboard.rs"
 
 [[native.module]]
 id = "sidebar"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_sidebar"
 source = "src/game/sidebar.rs"
 
 [[native.module]]
 id = "smooth"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_smooth"
 source = "src/game/smooth.rs"
 
 [[native.module]]
 id = "picker"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_picker"
 source = "src/game/picker.rs"
 
 [[native.module]]
 id = "profiles"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_profiles"
 source = "src/game/profiles.rs"
 
 [[native.module]]
 id = "profile_menu"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_profile_menu"
 source = "src/game/profile_menu.rs"
 
 [[native.module]]
 id = "combat"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat"
 source = "src/game/combat.rs"
 
 [[native.module]]
 id = "player"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_player"
 source = "src/game/player.rs"
 
 [[native.module]]
 id = "vehicle"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_vehicle"
 source = "src/game/vehicle.rs"
 
 [[native.module]]
 id = "world"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_world"
 source = "src/game/world.rs"
 
 [[native.module]]
 id = "base_finder"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_base_finder"
 source = "src/game/base_finder.rs"
 
 [[native.module]]
 id = "chunk_feed"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_chunk_feed"
 source = "src/game/chunk_feed.rs"
 
 [[native.module]]
 id = "hunting"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hunting"
 source = "src/game/hunting.rs"
 
 [[native.module]]
 id = "light_scan"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_light_scan"
 source = "src/game/light_scan.rs"
 
 [[native.module]]
 id = "hud_list"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hud_list"
 source = "src/game/hud_list.rs"
 
 [[native.module]]
 id = "hud_place"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hud_place"
 source = "src/game/hud_place.rs"
 
 [[native.module]]
 id = "hud_health"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hud_health"
 source = "src/game/hud_health.rs"
 
 [[native.module]]
 id = "search"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_search"
 source = "src/game/search.rs"
 
 [[native.module]]
 id = "villager_roller"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_villager_roller"
 source = "src/game/villager_roller.rs"
 
 [[native.module]]
 id = "sign_historian"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_sign_historian"
 source = "src/game/sign_historian.rs"
 
 [[native.module]]
 id = "use_tracker"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_use_tracker"
 source = "src/game/use_tracker.rs"
 
 [[native.module]]
 id = "sound_detector"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_sound_detector"
 source = "src/game/sound_detector.rs"
 
 [[native.module]]
 id = "gear"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_gear"
 source = "src/game/gear.rs"
 
 [[native.module]]
 id = "new_chunks"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_new_chunks"
 source = "src/game/new_chunks.rs"
 
 [[native.module]]
 id = "auto_sign"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_auto_sign"
 source = "src/game/auto_sign.rs"
 
 [[native.module]]
 id = "world_parity"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_world_parity"
 source = "src/game/world_parity.rs"
 
 [[native.module]]
 id = "vanish"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_vanish"
 source = "src/game/vanish.rs"
 
 [[native.module]]
 id = "staff_check"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_staff_check"
 source = "src/game/staff_check.rs"
 
 [[native.module]]
 id = "server_scan"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_server_scan"
 source = "src/game/server_scan.rs"
 
 [[native.module]]
 id = "server_scan_signatures"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_server_scan_signatures"
 source = "src/game/server_scan_signatures.rs"
 
 [[native.module]]
 id = "server_scan_query"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_server_scan_query"
 source = "src/game/server_scan_query.rs"
 
 [[native.module]]
 id = "tab_marks"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_tab_marks"
 source = "src/game/tab_marks.rs"
 
 [[native.module]]
 id = "server_scan_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_server_scan_remote"
 source = "src/game/server_scan_remote.rs"
 
 [[native.module]]
 id = "sky"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_sky"
 source = "src/game/sky.rs"
 
 [[native.module]]
 id = "sky_math"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_sky_math"
 source = "src/game/sky_math.rs"
 
 [[native.module]]
 id = "remote_seq"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_remote"
 source = "src/game/remote_seq.rs"
 
 [[native.module]]
 id = "goto"
-file = "crates/horizon-client/src/game/runtime/agent/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/runtime/agent/mod.rs"
 name = "sunset_goto"
 source = "src/game/goto.rs"
 
 [[native.module]]
 id = "mine"
-file = "crates/horizon-client/src/game/runtime/agent/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/runtime/agent/mod.rs"
 name = "sunset_mine"
 source = "src/game/mine.rs"
 
 [[native.module]]
 id = "highway"
-file = "crates/horizon-client/src/game/runtime/agent/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/runtime/agent/mod.rs"
 name = "sunset_highway"
 source = "src/game/highway.rs"
 
 [[native.module]]
 id = "excavate"
-file = "crates/horizon-client/src/game/runtime/agent/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/runtime/agent/mod.rs"
 name = "sunset_excavate"
 source = "src/game/excavate.rs"
 
 [[native.module]]
 id = "fishing_hook"
-file = "crates/horizon-client/src/game/items/fishing.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_fishing"
 source = "src/game/fishing_hook.rs"
 
 [[native.module]]
 id = "aura"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_aura"
 source = "src/game/aura.rs"
 
 [[native.module]]
 id = "api"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_api"
 source = "src/game/api.rs"
 
 [[native.module]]
 id = "visual"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_visual"
 source = "src/game/visual.rs"
 
 [[native.module]]
 id = "radar"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_radar"
 source = "src/game/radar.rs"
 
 [[native.module]]
 id = "radar_math"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_radar_math"
 source = "src/game/radar_math.rs"
 
 [[native.module]]
 id = "radar_players"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_radar_players"
 source = "src/game/radar_players.rs"
 
 [[native.module]]
 id = "render"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_render"
 source = "src/game/render.rs"
 
 [[native.module]]
 id = "extras"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_extras"
 source = "src/game/extras.rs"
 
 [[native.module]]
 id = "extra_modules"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_extra_modules"
 source = "src/game/extra_modules.rs"
 
 [[native.module]]
 id = "presets"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_presets"
 source = "src/game/presets.rs"
 
 [[native.module]]
 id = "sort_buttons"
-file = "crates/horizon-client/src/game/interface/extras/sorting.rs"
+file = "crates/sunrise-client-gameplay/src/game/interface/extras.rs"
 name = "sunset_sort_buttons"
 source = "src/game/sort_buttons.rs"
 
 [[native.module]]
 id = "client_spoofer"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_client_spoofer"
 source = "src/game/client_spoofer.rs"
 
 [[native.module]]
 id = "presence"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_presence"
 source = "src/game/presence.rs"
 
 [[native.module]]
 id = "toast"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_toast"
 source = "src/game/toast.rs"
 
 [[native.module]]
 id = "streamer_mode"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_streamer_mode"
 source = "src/game/streamer_mode.rs"
 
 [[native.module]]
 id = "crosshair"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_crosshair"
 source = "src/game/crosshair.rs"
 
 [[native.module]]
 id = "crosshair_math"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_crosshair_math"
 source = "src/game/crosshair_math.rs"
 
 [[native.module]]
 id = "block_overlay"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_block_overlay"
 source = "src/game/block_overlay.rs"
 
 [[native.module]]
 id = "block_overlay_math"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_block_overlay_math"
 source = "src/game/block_overlay_math.rs"
 
 [[native.module]]
 id = "atmosphere"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_atmosphere"
 source = "src/game/atmosphere.rs"
 
 [[native.module]]
 id = "explosive_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_explosive_policy"
 source = "src/game/explosive_policy.rs"
 
 [[native.module]]
 id = "aura_base"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_aura_base"
 source = "src/game/aura_base.rs"
 
 [[native.module]]
 id = "loot_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_loot_policy"
 source = "src/game/loot_policy.rs"
 
 [[native.module]]
 id = "loot_guard"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_loot_guard"
 source = "src/game/loot_guard.rs"
 
 [[native.module]]
 id = "loot_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_loot_remote"
 source = "src/game/loot_remote.rs"
 
 [[native.module]]
 id = "explosive_damage"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_explosive_damage"
 source = "src/game/explosive_damage.rs"
 
 [[native.module]]
 id = "explosive_aura"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_explosive_aura"
 source = "src/game/explosive_aura.rs"
 
 [[native.module]]
 id = "explosive_choice"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_explosive_choice"
 source = "src/game/explosive_choice.rs"
 
 [[native.module]]
 id = "crystal_aura"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_crystal_aura"
 source = "src/game/crystal_aura.rs"
 
 [[native.module]]
 id = "cart"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_cart"
 source = "src/game/cart.rs"
 
 [[native.module]]
 id = "anchor_state"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_anchor_state"
 source = "src/game/anchor_state.rs"
 
 [[native.module]]
 id = "anchor_aura"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_anchor_aura"
 source = "src/game/anchor_aura.rs"
 
 [[native.module]]
 id = "combat_lease"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_lease"
 source = "src/game/combat_lease.rs"
 
 [[native.module]]
 id = "combat_control"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_control"
 source = "src/game/combat_control.rs"
 
 [[native.module]]
 id = "combat_macros"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_macros"
 source = "src/game/combat_macros.rs"
 
 [[native.module]]
 id = "macro_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_macro_policy"
 source = "src/game/macro_policy.rs"
 
 [[native.module]]
 id = "combat_wire"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_wire"
 source = "src/game/combat_wire.rs"
 
 [[native.module]]
 id = "combat_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_combat_remote"
 source = "src/game/combat_remote.rs"
 
 [[native.module]]
 id = "lead_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_lead_policy"
 source = "src/game/lead_policy.rs"
 
 [[native.module]]
 id = "faceplace_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_faceplace_policy"
 source = "src/game/faceplace_policy.rs"
 
 [[native.module]]
 id = "durability_patch"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_durability_patch"
 source = "src/game/durability_patch.rs"
 
 [[native.module]]
 id = "faceplace_native"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_faceplace_native"
 source = "src/game/faceplace_native.rs"
 
 [[native.module]]
 id = "prediction_native"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_prediction_native"
 source = "src/game/prediction_native.rs"
 
 [[native.module]]
 id = "prediction"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_prediction"
 source = "src/game/prediction.rs"
 
 [[native.module]]
 id = "hurt_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hurt_policy"
 source = "src/game/hurt_policy.rs"
 
 [[native.module]]
 id = "prediction_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_prediction_remote"
 source = "src/game/prediction_remote.rs"
 
 [[native.module]]
 id = "hurt_remote"
-file = "crates/horizon-client/src/game/network/remote/mod.rs"
+file = "crates/sunrise-client-gameplay/src/game/network/remote/mod_client.rs"
 name = "sunset_hurt_remote"
 source = "src/game/hurt_remote.rs"
 
 [[native.module]]
 id = "explosive_tactics"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_explosive_tactics"
 source = "src/game/explosive_tactics.rs"
 
 [[native.module]]
 id = "snap_tap"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_snap_tap"
 source = "src/game/snap_tap.rs"
 
 [[native.module]]
 id = "scaffold_bridge"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scaffold_bridge"
 source = "src/game/scaffold_bridge.rs"
 
 [[native.module]]
 id = "scaffold_normal"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scaffold_normal"
 source = "src/game/scaffold_normal.rs"
 
 [[native.module]]
 id = "scaffold_telly"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scaffold_telly"
 source = "src/game/scaffold_telly.rs"
 
 [[native.module]]
 id = "melee"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_melee"
 source = "src/game/melee.rs"
 
 [[native.module]]
 id = "click_fix"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_click_fix"
 source = "src/game/click_fix.rs"
 
 [[native.module]]
 id = "swap_keys"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_swap_keys"
 source = "src/game/swap_keys.rs"
 
 [[native.module]]
 id = "throws"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_throws"
 source = "src/game/throws.rs"
 
 [[native.module]]
 id = "anti_trap"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_anti_trap"
 source = "src/game/anti_trap.rs"
 
 [[native.module]]
 id = "drain"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_drain"
 source = "src/game/drain.rs"
 
 [[native.module]]
 id = "takeoff"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_takeoff"
 source = "src/game/takeoff.rs"
 
 [[native.module]]
 id = "effects"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_effects"
 source = "src/game/effects.rs"
 
 [[native.module]]
 id = "seedcracker_version"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_version"
 source = "src/game/seedcracker_version.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_mth"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_mth"
 source = "src/game/seedcracker_mth.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_lcg"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_lcg"
 source = "src/game/seedcracker_lcg.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_sha256"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_sha256"
 source = "src/game/seedcracker_sha256.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_rand"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_rand"
 source = "src/game/seedcracker_rand.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_seeds"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_seeds"
 source = "src/game/seedcracker_seeds.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_dimension"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_dimension"
 source = "src/game/seedcracker_dimension.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_biome"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_biome"
 source = "src/game/seedcracker_biome.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_worldgen_random"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_worldgen_random"
 source = "src/game/seedcracker_worldgen_random.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_feature"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_feature"
 source = "src/game/seedcracker_feature.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_features"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_features"
 source = "src/game/seedcracker_features.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_cracker_data"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_cracker_data"
 source = "src/game/seedcracker_cracker_data.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_cracker_storage"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_cracker_storage"
 source = "src/game/seedcracker_cracker_storage.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_cracker_time_machine"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_cracker_time_machine"
 source = "src/game/seedcracker_cracker_time_machine.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_config"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_config"
 source = "src/game/seedcracker_config.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_lang"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_lang"
 source = "src/game/seedcracker_lang.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_database"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_database"
 source = "src/game/seedcracker_database.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_level"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_level"
 source = "src/game/seedcracker_level.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_finder_piece"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_finder_piece"
 source = "src/game/seedcracker_finder_piece.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_finder_structures"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_finder_structures"
 source = "src/game/seedcracker_finder_structures.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_finder"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_finder"
 source = "src/game/seedcracker_finder.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker_finders"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_scx_finders"
 source = "src/game/seedcracker_finders.rs"
 visibility = "pub"
 
 [[native.module]]
 id = "seedcracker"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_seedcracker"
 source = "src/game/seedcracker.rs"
 
 [[native.module]]
 id = "seedcracker_world"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_seedcracker_world"
 source = "src/game/seedcracker_world.rs"
 
 [[native.module]]
 id = "ore_sim"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_ore_sim"
 source = "src/game/ore_sim.rs"
 
 [[native.module]]
 id = "murder"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_murder"
 source = "src/game/murder.rs"
 
 [[native.module]]
 id = "esp2d"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_esp2d"
 source = "src/game/esp2d.rs"
 
 [[native.module]]
 id = "refill"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_refill"
 source = "src/game/refill.rs"
 
 [[native.module]]
 id = "anchor_catch"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_anchor_catch"
 source = "src/game/anchor_catch.rs"
 
 [[native.module]]
 id = "lag"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_lag"
 source = "src/game/lag.rs"
 
 [[native.module]]
 id = "flight"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_flight"
 source = "src/game/flight.rs"
 
 [[native.module]]
 id = "inventory_exec"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_inventory_exec"
 source = "src/game/inventory_exec.rs"
 
 [[native.module]]
 id = "default_config"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_default_config"
 source = "src/game/default_config.rs"
 
 [[native.module]]
 id = "inventory_gate"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_inventory_gate"
 source = "src/game/inventory_gate.rs"
 
 [[native.module]]
 id = "inventory_slots"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_inventory_slots"
 source = "src/game/inventory_slots.rs"
 
 [[native.module]]
 id = "inventory_plan"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_inventory_plan"
 source = "src/game/inventory_plan.rs"
 
 [[native.module]]
 id = "aura_aim"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_aura_aim"
 source = "src/game/aura_aim.rs"
 
 [[native.module]]
 id = "aura_timing"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_aura_timing"
 source = "src/game/aura_timing.rs"
 
 [[native.module]]
 id = "aura_knockback"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_aura_knockback"
 source = "src/game/aura_knockback.rs"
 
 [[native.module]]
 id = "aura_advanced"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_aura_advanced"
 source = "src/game/aura_advanced.rs"
 
 [[native.module]]
 id = "anti_void"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_anti_void"
 source = "src/game/anti_void.rs"
 
 [[native.module]]
 id = "lag_line"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_lag_line"
 source = "src/game/lag_line.rs"
 
 [[native.module]]
 id = "backtrack"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_backtrack"
 source = "src/game/backtrack.rs"
 
 [[native.module]]
 id = "knockback_delay"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_knockback_delay"
 source = "src/game/knockback_delay.rs"
 
 [[native.module]]
 id = "pvp_bot"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_pvp_bot"
 source = "src/game/pvp_bot.rs"
 
 [[native.module]]
 id = "rival_store"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_rival_store"
 source = "src/game/rival_store.rs"
 
 [[native.module]]
 id = "recipes"
-file = "crates/horizon-client/src/game/items/recipe_book.rs"
+file = "crates/sunrise-client-gameplay/src/game/items/recipe_book.rs"
 name = "sunset_recipes"
 source = "src/game/recipes.rs"
 
 [[native.module]]
 id = "packet_mine"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_packet_mine"
 source = "src/game/packet_mine.rs"
 
 [[native.module]]
 id = "survival_tools"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_survival_tools"
 source = "src/game/survival_tools.rs"
 
 [[native.module]]
 id = "auction_parse"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_auction_parse"
 source = "src/game/auction_parse.rs"
 
 [[native.module]]
 id = "auction"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_auction"
 source = "src/game/auction.rs"
 
 [[native.module]]
 id = "esp_villager"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_esp_villager"
 source = "src/game/esp_villager.rs"
 
 [[native.module]]
 id = "drill_logger"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_drill_logger"
 source = "src/game/drill_logger.rs"
 
 [[native.module]]
 id = "vein_miner"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_vein_miner"
 source = "src/game/vein_miner.rs"
 
 [[native.module]]
 id = "hands"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hands"
 source = "src/game/hands.rs"
 
 [[native.module]]
 id = "duel"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_duel"
 source = "src/game/duel.rs"
 
 [[native.module]]
 id = "loadouts"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_loadouts"
 source = "src/game/loadouts.rs"
 
 [[native.module]]
 id = "parity"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_parity"
 source = "src/game/parity.rs"
 
 [[native.module]]
 id = "melee_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_melee_policy"
 source = "src/game/melee_policy.rs"
 
 [[native.module]]
 id = "mace_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_mace_policy"
 source = "src/game/mace_policy.rs"
 
 [[native.module]]
 id = "target_strafe"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_target_strafe"
 source = "src/game/target_strafe.rs"
 
 [[native.module]]
 id = "elytra_target"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_elytra_target"
 source = "src/game/elytra_target.rs"
 
 [[native.module]]
 id = "auto_mace"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_auto_mace"
 source = "src/game/auto_mace.rs"
 
 [[native.module]]
 id = "combat_collision"
-file = "crates/horizon-client/src/game/items/spear.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_collision"
 source = "src/game/combat_collision.rs"
 
 [[native.module]]
 id = "combat_inventory"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_combat_inventory"
 source = "src/game/combat_inventory.rs"
 
 [[native.module]]
 id = "inventory_policy"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_inventory_policy"
 source = "src/game/inventory_policy.rs"
 
 [[native.module]]
 id = "debug"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_debug"
 source = "src/game/debug.rs"
 
 [[native.module]]
 id = "session"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_session"
 source = "src/game/session.rs"
 
 [[native.module]]
 id = "hud_bars"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_hud_bars"
 source = "src/game/hud_bars.rs"
 
@@ -2777,71 +2777,64 @@ bindings = [
 # @@sunset-meshcache
 [[native.module]]
 id = "sunset_meshcache_grid"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_grid"
 source = "src/game/mc_grid.rs"
 
 [[native.module]]
 id = "sunset_meshcache_feed"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_feed"
 source = "src/game/mc_feed.rs"
 
 [[native.module]]
 id = "sunset_meshcache_warm"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_warm"
 source = "src/game/mc_warm.rs"
 
 [[native.module]]
 id = "sunset_meshcache_facet"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_facet"
 source = "src/game/mc_facet.rs"
 
 [[native.module]]
 id = "sunset_meshcache_batch"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_batch"
 source = "src/game/mc_batch.rs"
 
 [[native.module]]
 id = "sunset_meshcache_decay"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_decay"
 source = "src/game/mc_decay.rs"
 
 [[native.module]]
 id = "sunset_meshcache_label"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_label"
 source = "src/game/mc_label.rs"
 
 [[native.module]]
 id = "sunset_meshcache_arena"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_arena"
 source = "src/game/mc_arena.rs"
 
 [[native.module]]
 id = "sunset_meshcache_atlas"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_meshcache_atlas"
 source = "src/game/mc_atlas.rs"
 
 # Controllers (src/game/pad.rs): Horizon's pad pointer, on-screen keyboard and radial menu in Sunset.
 [[native.module]]
 id = "pad"
-file = "crates/horizon-client/src/game.rs"
+file = "crates/sunrise-client-gameplay/src/game/game_client.rs"
 name = "sunset_pad"
 source = "src/game/pad.rs"
-
-[[native.mixin]]
-id = "pad_in_menu"
-target = "horizon_client::game::pad_menu::Game<'_>::pad_in_menu"
-kind = "HEAD"
-cancellable = true
-helper = "src/mixins/pad_in_menu.rs"
 
 [[native.mixin]]
 id = "pad_pointer_screen"

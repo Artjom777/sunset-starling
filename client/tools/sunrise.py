@@ -37,13 +37,29 @@ def rename(text):
 
 
 def rust(text):
-    """Crate names and the nightly's explicit side and collision provider."""
+    """Crate names and the nightly's explicit side and collision provider (Sunrise .smod target)."""
     text = rename(text).replace("horizon-lan", "sunrise-lan").replace("horizon-local", "sunrise-local")
     text = text.replace("horizon-mods/", "sunrise-mods/").replace(".horizon-mod-data/", ".sunrise-mod-data/")
     text = text.replace("game.player_entity_collisions()",
                         "game.entity_collisions(crate::game::collision_source::Mover::Player)")
     return text.replace("sunrise_client::motion::MotionWorld {\n",
                         "sunrise_client::motion::MotionWorld {\n            side: &game_side!(game),\n")
+
+
+def rust_starling(text):
+    """Starling-specific transformations on top of the base rust() pass."""
+    text = rust(text)
+    # Starling 0.9.x renamed the client game type to ClientGame and moved game modules into
+    # the gameplay crate, so support modules now live under game_client.
+    text = text.replace("super::Game", "super::super::ClientGame")
+    text = text.replace("super::{Game, Screen}", "super::super::{ClientGame, Screen}")
+    text = text.replace("super::{Game}", "super::super::{ClientGame}")
+    text = text.replace("super::remote", "super::super::remote")
+    text = text.replace("crate::game::Game", "crate::game::ClientGame")
+    text = text.replace("Game<'_>", "ClientGame<'_>")
+    text = text.replace("crate::game::sunset_", "crate::game::game_client::sunset_")
+    text = text.replace("crate::game::remote", "crate::game::network::remote::mod_client")
+    return text
 
 
 def unique(rows, kind):
@@ -256,7 +272,7 @@ def stage_hmod(out, target):
             data = data.replace(b"\r\n", b"\n")
         if name.endswith(".rs"):
             text = data.decode("utf-8")
-            text = rust(text)
+            text = rust_starling(text)
             data = text.encode("utf-8")
         dest.write_bytes(data)
     write(out / "LICENSE", read(CLIENT.parent / "LICENSE"))
