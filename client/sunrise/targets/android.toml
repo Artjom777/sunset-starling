@@ -1,0 +1,10 @@
+# Other Android launchers and ports that load Horizon .hmod native mods
+# (Starling forks, Horizon Android ports and compatible launchers).
+name = "Android launchers"
+applies_to = "compatible Android launchers"
+platform = "android"
+format = "hmod"
+icon = false
+skip_modules = []
+skip_mixins = []
+skip_sources = []

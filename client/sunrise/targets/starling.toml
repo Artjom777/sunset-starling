@@ -1,0 +1,10 @@
+# Starling and Android ports on Horizon's native mod API. They import the flat
+# .hmod package (horizon-mod.toml and client/sunset sources) and compile it for the phone.
+name = "Starling"
+applies_to = "Starling on Android"
+platform = "android"
+format = "hmod"
+icon = false
+skip_modules = []
+skip_mixins = []
+skip_sources = []

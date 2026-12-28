@@ -1,0 +1,9 @@
+# Desktop Sunrise. The package is built and installed with the Sunrise launcher.
+name = "Sunrise"
+applies_to = "Sunrise"
+platform = "desktop"
+format = "smod"
+icon = false
+skip_modules = []
+skip_mixins = []
+skip_sources = []

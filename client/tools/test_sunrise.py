@@ -3,6 +3,8 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -111,6 +113,7 @@ class SunriseTests(unittest.TestCase):
                                      if f.endswith((".rs", ".json", ".txt", ".toml"))))
                 self.assertTrue(all(f.startswith(("src/", "assets/")) or
                                     f in ("Cargo.toml", "sunrise-mod.toml", "LICENSE") for f in files))
+                self.assertNotIn("icon.png", files)
                 self.assertFalse(any(f.endswith((".exe", ".dll", ".so", ".dylib", ".jar")) for f in files))
                 for group, field in (("module", "source"), ("mixin", "helper")):
                     selected = {r[field] for r in mod["native"][group]}
@@ -126,6 +129,101 @@ class SunriseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "already exists"):
                 sunrise.generate(archive)
             self.assertEqual(sunrise.read(sunrise.SOURCE / "horizon-mod.toml"), self.text)
+
+    def test_starling_and_android_targets_make_installable_hmods(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, label in (("starling", "Starling on Android"),
+                                ("android", "compatible Android launchers")):
+                with self.subTest(target=name):
+                    archive = root / f"{name}.hmod"
+                    mod = sunrise.generate(archive, target=name)
+                    self.assertIn(f"for {label}", mod["description"])
+                    self.assertEqual(mod["id"], "sunset")
+                    self.assertEqual(mod["native"]["game"], "26.3")
+                    self.assertIn("horizon", mod["native"])
+                    target_data = tomllib.loads(sunrise.read(sunrise.PORT / "targets" / f"{name}.toml"))
+                    self.assertEqual(target_data["platform"], "android")
+                    self.assertEqual(target_data["format"], "hmod")
+                    with zipfile.ZipFile(archive) as z:
+                        self.assertIsNone(z.testzip())
+                        self.assertEqual(tomllib.loads(z.read("horizon-mod.toml").decode()), mod)
+                        names = set(z.namelist())
+                        self.assertTrue({"horizon-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
+                        self.assertIn("src/game/runtime.rs", names)
+                        self.assertTrue(any(f.endswith(".ttf") for f in names))
+                        self.assertFalse(any(f in names for f in ("sunrise-mod.toml", "icon.png")))
+                        self.assertNotIn(b"\r\n", z.read("horizon-mod.toml"))
+                    self.assertEqual(z.namelist(), sorted(z.namelist()))
+            with self.assertRaisesRegex(ValueError, "writes a .hmod"):
+                sunrise.generate(root / "wrong.smod", target="starling")
+
+    def test_custom_hmod_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "android-hmod.toml"
+            sunrise.write(path, "\n".join([
+                'name = "Android .hmod"', 'applies_to = "Horizon Android"',
+                'platform = "android"', 'format = "hmod"', "icon = false",
+            ]) + "\n")
+            archive = Path(tmp) / "custom.hmod"
+            mod = sunrise.generate(archive, target=path)
+            self.assertIn("for Horizon Android", mod["description"])
+            with zipfile.ZipFile(archive) as z:
+                self.assertIn("horizon-mod.toml", z.namelist())
+                self.assertNotIn("sunrise-mod.toml", z.namelist())
+            with self.assertRaisesRegex(ValueError, "only to .smod"):
+                bad = Path(tmp) / "bad-hmod.toml"
+                sunrise.write(bad, "\n".join([
+                    'name = "Bad"', 'applies_to = "Bad"', 'platform = "android"', 'format = "hmod"',
+                    'skip_modules = ["hud_list"]',
+                ]) + "\n")
+                sunrise.generate(Path(tmp) / "bad.hmod", target=bad)
+            cli_archive = Path(tmp) / "cli.hmod"
+            result = subprocess.run([sys.executable, str(Path(sunrise.__file__)), str(cli_archive), "--target", "starling"],
+                                    capture_output=True, text=True, check=True)
+            self.assertIn("for Starling (Horizon .hmod)", result.stdout)
+            self.assertTrue(cli_archive.is_file())
+            with self.assertRaisesRegex(ValueError, "icon applies only to .smod"):
+                bad_icon = Path(tmp) / "bad-icon.toml"
+                sunrise.write(bad_icon, "\n".join([
+                    'name = "Bad"', 'applies_to = "Bad"', 'platform = "android"', 'format = "hmod"', "icon = true",
+                ]) + "\n")
+                sunrise.load_target(bad_icon)
+
+    def test_custom_target_file_and_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "my-launcher.toml"
+            sunrise.write(path, "\n".join([
+                'name = "My launcher"',
+                'applies_to = "My Android launcher"',
+                'platform = "android"',
+                "icon = true",
+                'skip_modules = ["hud_list"]',
+                'skip_mixins = ["sort"]',
+                'skip_sources = []',
+            ]) + "\n")
+            target = sunrise.load_target(path)
+            mod = sunrise.manifest(self.text, self.pin, target)
+            self.assertIn("for My Android launcher", mod["description"])
+            self.assertNotIn("hud_list", {row["id"] for row in mod["native"]["module"]})
+            self.assertNotIn("sort", {row["id"] for row in mod["native"]["mixin"]})
+            archive = Path(tmp) / "custom.smod"
+            sunrise.generate(archive, target=path)
+            with zipfile.ZipFile(archive) as z:
+                self.assertIn("icon.png", z.namelist())
+                self.assertNotIn("src/game/hud_list.rs", z.namelist())
+                self.assertNotIn("src/mixins/sort_hook.rs", z.namelist())
+            for fields in ({"platform": "ios"}, {"format": "zip"}, {"name": ""}, {"unknown": 1},
+                           {"skip_modules": ["hud_list", "hud_list"]},
+                           {"skip_modules": ["no_such_module"]},
+                           {"skip_mixins": ["screen_keys"]}):
+                with self.subTest(fields=fields), self.assertRaises(ValueError):
+                    bad = Path(tmp) / "bad.toml"
+                    row = {"name": "Bad", "applies_to": "Bad", "platform": "android", **fields}
+                    sunrise.write(bad, "\n".join(f"{key} = {sunrise.value(val)}" for key, val in row.items()) + "\n")
+                    sunrise.manifest(self.text, self.pin, sunrise.load_target(bad))
+            with self.assertRaisesRegex(ValueError, "unknown target"):
+                sunrise.load_target("no-such-target")
 
     def test_never_generates_inside_source_trees(self):
         for root in (sunrise.PORT, sunrise.SOURCE):

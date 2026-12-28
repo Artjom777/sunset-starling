@@ -10,6 +10,9 @@ section of the version they build into the signed manifest, and the launcher sho
 
 ## Unreleased
 
+### New
+- The Sunrise port has target profiles: `--target starling` builds a Horizon `.hmod` package for Starling and Android ports, `--target android` covers other compatible Android launchers, `--target PATH.toml` accepts a launcher's own target file, and the default `sunrise` target still builds the desktop `.smod` (package layout checked offline; not yet tested on an Android device)
+
 ## 2.1.3
 
 ### New

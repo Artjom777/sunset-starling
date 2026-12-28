@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a separate, source-only Sunset mod for the pinned Sunrise SDK."""
+"""Generate a separate, source-only Sunset mod for the pinned Sunrise SDK and a target launcher."""
 
 import argparse
 import hashlib
@@ -15,6 +15,10 @@ import zipfile
 CLIENT = Path(__file__).resolve().parents[1]
 SOURCE = CLIENT / "sunset"
 PORT = CLIENT / "sunrise"
+TARGETS = PORT / "targets"
+TARGET_KEYS = {"name", "applies_to", "platform", "format", "icon", "skip_modules", "skip_mixins", "skip_sources"}
+PLATFORMS = {"desktop", "android"}
+FORMATS = {"smod", "hmod"}
 
 
 def read(path):
@@ -49,9 +53,49 @@ def unique(rows, kind):
     return ids
 
 
-def manifest(text, pin):
+def load_target(target="sunrise"):
+    """Read a built-in target name or a TOML file describing another launcher."""
+    given = Path(target)
+    if given.is_file():
+        path = given
+    elif given.name == target and given.suffix == ".toml" and given.parent == Path("."):
+        path = TARGETS / given
+    else:
+        path = TARGETS / f"{target}.toml"
+    if not path.is_file():
+        names = ", ".join(sorted(p.stem for p in TARGETS.glob("*.toml")))
+        raise ValueError(f"unknown target {target!r}; use one of {names} or a target TOML file")
+    row = tomllib.loads(read(path))
+    unknown = set(row) - TARGET_KEYS
+    if unknown:
+        raise ValueError(f"unknown target fields in {path}: {sorted(unknown)}")
+    for key in ("name", "applies_to"):
+        if not isinstance(row.get(key), str) or not row[key].strip():
+            raise ValueError(f"target {path} needs a nonempty {key}")
+    if row.get("platform") not in PLATFORMS:
+        raise ValueError(f"target {path} platform must be one of {sorted(PLATFORMS)}")
+    if row.get("format", "smod") not in FORMATS:
+        raise ValueError(f"target {path} format must be one of {sorted(FORMATS)}")
+    if not isinstance(row.get("icon", False), bool):
+        raise ValueError(f"target {path} icon must be true or false")
+    for key in ("skip_modules", "skip_mixins", "skip_sources"):
+        values = row.get(key, [])
+        if not isinstance(values, list) or not all(isinstance(v, str) and v for v in values):
+            raise ValueError(f"target {path} {key} must be a list of names")
+        if len(values) != len(set(values)):
+            raise ValueError(f"target {path} repeats a name in {key}")
+        row[key] = values
+    row["icon"] = row.get("icon", False)
+    row["format"] = row.get("format", "smod")
+    if row["format"] == "hmod" and row["icon"]:
+        raise ValueError(f"target {path} icon applies only to .smod targets")
+    return row
+
+
+def manifest(text, pin, target=None):
+    target = target or load_target("sunrise")
     mod = tomllib.loads(rename(text))
-    mod["description"] = mod["description"].replace("for Horizon", "for Sunrise")
+    mod["description"] = mod["description"].replace("for Horizon", f"for {target['applies_to']}")
     native = mod["native"]
     if native["game"] != pin["game"] or native["mixins"] != pin["mixins"]:
         raise ValueError("game or mixins pin changed, review the Sunrise port")
@@ -60,11 +104,14 @@ def manifest(text, pin):
 
     modules = unique(native["module"], "module")
     hooks = unique(native["mixin"], "mixin")
-    skipped = set(pin["skip_modules"])
+    skipped = set(pin["skip_modules"]) | set(target["skip_modules"])
     edits = [*pin["skip_mixins"], *pin["targets"], *pin["replace"]]
     if len(edits) != len(set(edits)):
         raise ValueError("conflicting Sunrise mixin rules")
-    stale = (skipped - modules) | (set(edits) - hooks)
+    skipped_hooks = set(pin["skip_mixins"]) | set(target["skip_mixins"])
+    if set(target["skip_mixins"]) & (set(pin["targets"]) | set(pin["replace"])):
+        raise ValueError("target skips a mixin that the Sunrise pin retargets")
+    stale = (skipped - modules) | ((set(edits) | skipped_hooks) - hooks)
     if stale:
         raise ValueError(f"stale Sunrise rules: {sorted(stale)}")
 
@@ -72,7 +119,7 @@ def manifest(text, pin):
     result = []
     for row in native["mixin"]:
         name = row["id"]
-        if name in pin["skip_mixins"]:
+        if name in skipped_hooks:
             continue
         if name in pin["targets"]:
             row["target"] = pin["targets"][name]
@@ -161,7 +208,39 @@ def check_plan(path, mod, folder):
         raise ValueError(f"missing planned injections: {sorted(expected)}")
 
 
-def stage(out, mod, pin):
+def hmod_manifest(target):
+    """The Horizon .hmod manifest, with the target launcher named in its description."""
+    text = read(SOURCE / "horizon-mod.toml")
+    if "for Horizon" in text:
+        text = text.replace("for Horizon", f"for {target['applies_to']}")
+    mod = tomllib.loads(text)
+    if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
+        raise ValueError("client/sunset is not Sunset's native .hmod package")
+    return mod
+
+
+def stage_hmod(out, target):
+    """Stage client/sunset as the flat Horizon .hmod package that Starling and Android ports load."""
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "Cargo.toml", "horizon-mod.toml", "src", "assets"], cwd=SOURCE)
+    files = sorted(name for name in tracked.decode("utf-8").split("\0") if name)
+    if "horizon-mod.toml" not in files or "Cargo.toml" not in files or "src/lib.rs" not in files:
+        raise ValueError("client/sunset is missing its .hmod manifest, Cargo.toml or src/lib.rs")
+    for name in files:
+        dest = out / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        data = (SOURCE / name).read_bytes()
+        if dest.suffix in (".rs", ".toml", ".json", ".txt", ".md"):
+            data = data.replace(b"\r\n", b"\n")
+        if name == "horizon-mod.toml":
+            data = read(SOURCE / name).replace("\r\n", "\n").replace(
+                "for Horizon", f"for {target['applies_to']}").encode("utf-8")
+        dest.write_bytes(data)
+    write(out / "LICENSE", read(CLIENT.parent / "LICENSE"))
+
+
+def stage(out, mod, pin, target=None):
+    target = target or load_target("sunrise")
     # Limit the package to tracked assets, the core crate and the sources the
     # generated manifest actually selects. Never pick up local SDKs or builds.
     native = mod["native"]
@@ -169,7 +248,7 @@ def stage(out, mod, pin):
     tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "src", "assets"], cwd=SOURCE)
     files = {name for name in tracked.decode("utf-8").split("\0") if name}
     core = {name for name in files if re.fullmatch(r"src/[^/]+\.rs", name)}
-    skipped = set(pin["skip_sources"])
+    skipped = set(pin["skip_sources"]) | set(target["skip_sources"])
     if not skipped <= core or skipped & selected:
         raise ValueError("inconsistent Sunrise source exclusions")
     selected |= core - skipped
@@ -191,6 +270,8 @@ def stage(out, mod, pin):
             if dest.suffix in (".json", ".txt"):
                 data = data.replace(b"\r\n", b"\n")
             dest.write_bytes(data)
+    if target["icon"]:
+        (out / "icon.png").write_bytes((PORT / "icon.png").read_bytes())
     write(out / "sunrise-mod.toml", encode(mod))
     cargo = read(SOURCE / "Cargo.toml").replace("horizon-mod-api", "sunrise-mod-api").replace(".horizon/sdk/", ".sunrise/sdk/")
     if "sunrise-mod-api" not in tomllib.loads(cargo)["dependencies"]:
@@ -222,26 +303,41 @@ def archive(folder, path):
             package.writestr(info, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
-def generate(output, sdk=None, checkout=None, plan=None):
+def generate(output, sdk=None, checkout=None, plan=None, target="sunrise"):
     output = output.absolute()
     if output.exists() or output.is_symlink():
         raise ValueError(f"output already exists: {output}")
     if any(output.resolve().is_relative_to(root) for root in (SOURCE, PORT)):
         raise ValueError("choose an output outside of the source trees")
-    pin = tomllib.loads(read(PORT / "pin.toml"))
-    mod = manifest(read(SOURCE / "horizon-mod.toml"), pin)
-    if sdk:
-        check_sdk(sdk, pin, mod["native"])
-    if checkout:
-        check_checkout(checkout, pin, mod["native"])
+    target = load_target(target)
+    if target["format"] == "hmod":
+        if sdk or checkout or plan:
+            raise ValueError("--sdk, --checkout and --plan apply only to Sunrise .smod targets")
+        if any(target[key] for key in ("skip_modules", "skip_mixins", "skip_sources")):
+            raise ValueError("target module, mixin and source exclusions apply only to .smod targets")
+        mod = hmod_manifest(target)
+        pin = None
+    else:
+        pin = tomllib.loads(read(PORT / "pin.toml"))
+        mod = manifest(read(SOURCE / "horizon-mod.toml"), pin, target)
+        if sdk:
+            check_sdk(sdk, pin, mod["native"])
+        if checkout:
+            check_checkout(checkout, pin, mod["native"])
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".sunset-") as temp:
         folder = Path(temp) / "sunset"
-        stage(folder, mod, pin)
+        if pin is None:
+            stage_hmod(folder, target)
+        else:
+            stage(folder, mod, pin, target)
         if plan:
             check_plan(plan, mod, folder)
-        if output.suffix == ".smod":
-            bundle = Path(temp) / "sunset.smod"
+        archive_suffix = ".hmod" if target["format"] == "hmod" else ".smod"
+        if output.suffix in (".smod", ".hmod"):
+            if output.suffix != archive_suffix:
+                raise ValueError(f"target {target['name']} writes a {archive_suffix} archive, not {output.suffix}")
+            bundle = Path(temp) / f"sunset{archive_suffix}"
             archive(folder, bundle)
             os.link(bundle, output)
         else:
@@ -251,18 +347,25 @@ def generate(output, sdk=None, checkout=None, plan=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="new directory or .smod archive")
+    parser.add_argument("output", type=Path, help="new directory or .smod/.hmod archive")
+    parser.add_argument("--target", default="sunrise",
+                        help="built-in target (sunrise, starling, android) or a target TOML file (default: sunrise)")
     parser.add_argument("--sdk", type=Path, help="check the unpacked Sunrise SDK and every mixin target")
     parser.add_argument("--checkout", type=Path, help="check the pinned Sunrise checkout and mixins patch")
     parser.add_argument("--plan", type=Path, help="check every injection in a horizon-mixins plan JSON file")
     args = parser.parse_args()
     try:
-        mod = generate(args.output, args.sdk, args.checkout, args.plan)
+        target = load_target(args.target)
+        mod = generate(args.output, args.sdk, args.checkout, args.plan, args.target)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     native = mod["native"]
-    print(f"{mod['name']} {mod['version']} for Sunrise {native['sunrise'][:12]} "
-          f"({len(native['module'])} modules, {len(native['mixin'])} mixins) -> {args.output}")
+    if target["format"] == "hmod":
+        print(f"{mod['name']} {mod['version']} for {target['name']} (Horizon .hmod) "
+              f"({len(native['module'])} modules, {len(native['mixin'])} mixins) -> {args.output}")
+    else:
+        print(f"{mod['name']} {mod['version']} for {target['name']} (Sunrise {native['sunrise'][:12]}) "
+              f"({len(native['module'])} modules, {len(native['mixin'])} mixins) -> {args.output}")
 
 
 if __name__ == "__main__":

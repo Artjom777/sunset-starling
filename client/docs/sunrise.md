@@ -27,6 +27,29 @@ The generator reads [Sunset's Horizon manifest](../sunset/horizon-mod.toml) and 
 modules, hook order and bindings. It applies the Sunrise overrides and [compatibility patches](../sunrise/patches/)
 only in a temporary folder beside the output. Stale rules, patch conflicts and existing output paths stop the build.
 
+### Targets: Sunrise, Starling and other Android launchers
+
+`--target` selects the launcher package target and its format. `sunrise` is the default desktop target: it
+writes a Sunrise `.smod` package from the port. `starling` and `android` write a flat Horizon `.hmod` package
+from [`client/sunset`](../sunset/), with `horizon-mod.toml`, Cargo project, sources and assets.
+
+```sh
+python client/tools/sunrise.py dist/sunset-starling.hmod --target starling
+python client/tools/sunrise.py dist/sunset-android.hmod --target android
+```
+
+The Android targets change the manifest description to name the launcher. They do not use `icon.png` and do
+not use the Sunrise `pin.toml` overrides: the `.hmod` is the Horizon-API package that Android ports compile and
+repin for their own game build. Target files live in [`sunrise/targets/`](../sunrise/targets/), and
+`--target PATH_TO_TARGET.toml` accepts a target file from another launcher project. For `.smod` targets, a
+target file can add a 512 x 512 `icon.png` and exclude modules, mixins or core sources; the `.hmod` format
+packages the full `client/sunset` source tree without an icon.
+
+A Sunrise target uses the source pin in [pin.toml](../sunrise/pin.toml). A launcher built on another Sunrise
+commit needs its own pin and compatibility review before a `.smod` package can compile there. Other Rust
+Minecraft clients without Sunrise's native mod API (for example Torch or PommeMC) cannot load a `.smod`
+package, and they cannot load an `.hmod` either.
+
 ## Install on desktop
 
 Use the [official Sunrise launcher](https://github.com/sunrise-org/sunrise-launcher/releases/tag/v1.4.1)
@@ -84,12 +107,35 @@ The Horizon launcher and release pipeline stay unchanged.
   It does not register a launcher hiding marker or remove its Mods row.
 - Horizon-specific plugins and auto-reconnect preferences need a separate compatibility review.
 
-### Android
+### Android: Starling and other Horizon-compatible launchers
 
-[Starling Preview](https://github.com/starling-client/starling/blob/511d57422638d7464c77709079d055b39535a23a/README.md#mods)
-uses a [native build service](https://github.com/starling-client/starling/blob/511d57422638d7464c77709079d055b39535a23a/crates/sunrise-client/src/game/starling/native_builds.rs).
-Its hosted native route targets ARM64 and compiles the active mod set for the exact app build.
-The desktop source package alone cannot supply the Android game library. No Android runtime was tested.
+Starling and Android ports that use Horizon's native mod API load a flat `.hmod` package. The `starling` and
+`android` targets build that package from `client/sunset`.
+
+1. Build the archive and copy it to the phone (or download it there):
+
+   ```sh
+   python client/tools/sunrise.py dist/sunset-starling.hmod --target starling
+   ```
+
+2. Open the `.hmod` with Starling or the other launcher. The launcher imports it and shows it under
+   **Options > Mods**.
+3. Turn Sunset on and tap **Compile**. The launcher's build service compiles the native mods for the exact
+   app build and the phone restarts with that library. It needs a connection, 64-bit ARM, and a new Compile
+   after each launcher update. The first Compile can take minutes while the build service wakes.
+4. In a world, open chat with the on-screen chat button and type `.menu` to open Sunset's menu. A keyboard or
+gamepad can also use Right Shift and the controller bindings where the game supports them.
+
+For another launcher, build with `--target android`, or give a target TOML file with `--target` and
+`format = "hmod"`. The other launcher must accept Horizon `.hmod` native mods and compile them against its own
+game build. Starling forks, Horizon Android ports and compatible launchers are this route; `.hnmod` bundles,
+Sunrise-only `.smod` packages and Java mods do not load there.
+
+The `.hmod` layout, manifest, sources and line endings are checked offline. The Android build service and the
+touch UI were not run by the Sunset repository checks, so a device test with the target launcher is still
+needed. If the launcher uses another Horizon commit, its build service must repin and adapt the package; check
+its Compile log for the error if the API changed.
+
 
 ## Check a pin
 
