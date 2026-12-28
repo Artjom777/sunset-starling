@@ -20,6 +20,11 @@ TARGET_KEYS = {"name", "applies_to", "platform", "format", "icon", "skip_modules
 PLATFORMS = {"desktop", "android"}
 FORMATS = {"smod", "hmod"}
 
+# Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
+# cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
+# Horizon fork patches and are skipped for every .hmod target.
+HMOD_SKIP_MIXINS = {"speed_move", "legacy_speed_jump", "client_brand"}
+
 
 def read(path):
     return path.read_text(encoding="utf-8")
@@ -237,6 +242,9 @@ def hmod_manifest(target):
     mod = tomllib.loads(text)
     if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
         raise ValueError("client/sunset is not Sunset's native .hmod package")
+    # Starling/Sunrise stock lacks replaceable targets for a few fork-only mixins.
+    native = mod["native"]
+    native["mixin"] = [row for row in native["mixin"] if row["id"] not in HMOD_SKIP_MIXINS]
     return mod
 
 
@@ -265,6 +273,11 @@ def stage_hmod(out, target):
             # Starling builds against Sunrise's crate layout, so point modules and mixins there.
             text = text.replace("crates/horizon-", "crates/sunrise-")
             text = text.replace("horizon_client::", "sunrise_client::")
+            # Drop mixins whose targets are not replaceable on stock Sunrise/Starling.
+            mod = tomllib.loads(text)
+            mod["native"]["mixin"] = [row for row in mod["native"]["mixin"]
+                                       if row["id"] not in HMOD_SKIP_MIXINS]
+            text = encode(mod)
             dest.write_text(text, encoding="utf-8", newline="\n")
             continue
         data = (SOURCE / name).read_bytes()
