@@ -213,6 +213,11 @@ def hmod_manifest(target):
     text = read(SOURCE / "horizon-mod.toml")
     if "for Horizon" in text:
         text = text.replace("for Horizon", f"for {target['applies_to']}")
+    # Starling builds against Sunrise's crate layout and API names.  Rewrite those in the
+    # manifest text (paths and mixin targets/bindings) while keeping the Horizon pin line, which
+    # Starling's adoption step rewrites.
+    text = text.replace("crates/horizon-", "crates/sunrise-")
+    text = text.replace("horizon_client::", "sunrise_client::")
     mod = tomllib.loads(text)
     if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
         raise ValueError("client/sunset is not Sunset's native .hmod package")
@@ -220,7 +225,16 @@ def hmod_manifest(target):
 
 
 def stage_hmod(out, target):
-    """Stage client/sunset as the flat Horizon .hmod package that Starling and Android ports load."""
+    """Stage client/sunset as the flat Horizon .hmod package that Starling and Android ports load.
+
+    The package is a Horizon mod on disk, but Starling 0.9.3 is built on Sunrise and its build
+    service only accepts bundles that use Sunrise's crate names and API.  The adoption step that
+    Starling runs on import rewrites crate names in source files and the Horizon pin, but not the
+    module file paths or mixin targets in the manifest, and it does not fix APIs that changed
+    between Horizon and Sunrise.  Apply those fixes here so the adopted mod compiles; the manifest
+    keeps the Horizon pin line so adoption can rewrite it, and keeps the Horizon file name so
+    adoption detects the package as a Horizon mod.
+    """
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "Cargo.toml", "horizon-mod.toml", "src", "assets"], cwd=SOURCE)
     files = sorted(name for name in tracked.decode("utf-8").split("\0") if name)
@@ -229,12 +243,21 @@ def stage_hmod(out, target):
     for name in files:
         dest = out / name
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if name == "horizon-mod.toml":
+            text = read(SOURCE / name).replace("\r\n", "\n")
+            text = text.replace("for Horizon", f"for {target['applies_to']}")
+            # Starling builds against Sunrise's crate layout, so point modules and mixins there.
+            text = text.replace("crates/horizon-", "crates/sunrise-")
+            text = text.replace("horizon_client::", "sunrise_client::")
+            dest.write_text(text, encoding="utf-8", newline="\n")
+            continue
         data = (SOURCE / name).read_bytes()
         if dest.suffix in (".rs", ".toml", ".json", ".txt", ".md"):
             data = data.replace(b"\r\n", b"\n")
-        if name == "horizon-mod.toml":
-            data = read(SOURCE / name).replace("\r\n", "\n").replace(
-                "for Horizon", f"for {target['applies_to']}").encode("utf-8")
+        if name.endswith(".rs"):
+            text = data.decode("utf-8")
+            text = rust(text)
+            data = text.encode("utf-8")
         dest.write_bytes(data)
     write(out / "LICENSE", read(CLIENT.parent / "LICENSE"))
 
