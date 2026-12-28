@@ -56,14 +56,23 @@ def rust_starling(text):
     text = rust(text)
     # Starling 0.9.x renamed the client game type to ClientGame and moved game modules into
     # the gameplay crate, so support modules now live under game_client.
-    text = text.replace("super::Game", "super::super::ClientGame")
-    text = text.replace("super::{Game, Screen}", "super::super::{ClientGame, Screen}")
-    text = text.replace("super::{Game}", "super::super::{ClientGame}")
-    text = text.replace("super::remote", "super::super::remote")
+    text = text.replace("use super::Game;", "use crate::game::ClientGame as Game;")
+    text = text.replace("use super::{Game, Screen};",
+                        "use crate::game::ClientGame as Game;\nuse sunrise_gameplay_common::game::Screen;")
+    text = text.replace("super::Game", "crate::game::ClientGame")
+    text = text.replace("super::Screen", "sunrise_gameplay_common::game::Screen")
+    text = text.replace("super::State", "sunrise_gameplay_common::game::fishing_common::State")
+    text = text.replace("super::Hit", "sunrise_gameplay_common::hit::Hit")
+    text = text.replace("super::Dim", "sunrise_gameplay_common::game::Dim")
+    text = text.replace("super::BlockEntity", "sunrise_level::containers::BlockEntity")
+    text = text.replace("super::remote", "crate::game::client_side::remote_client")
+    text = text.replace("super::agent", "crate::game::agent")
+    text = text.replace("super::fishing::", "super::")
+    text = text.replace("super::spear::", "super::")
     text = text.replace("crate::game::Game", "crate::game::ClientGame")
     text = text.replace("Game<'_>", "ClientGame<'_>")
     text = text.replace("crate::game::sunset_", "crate::game::game_client::sunset_")
-    text = text.replace("crate::game::remote", "crate::game::network::remote::mod_client")
+    text = text.replace("crate::game::remote", "crate::game::client_side::remote_client")
     return text
 
 
