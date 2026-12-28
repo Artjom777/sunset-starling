@@ -23,7 +23,14 @@ FORMATS = {"smod", "hmod"}
 # Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
 # cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
 # Horizon fork patches and are skipped for every .hmod target.
-HMOD_SKIP_MIXINS = {"speed_move", "legacy_speed_jump", "client_brand", "noslow", "timer"}
+HMOD_SKIP_MIXINS = {"client_brand"}
+
+# Retarget fork-only mixins to the Starling modules where the same function is replaceable.
+HMOD_MIXIN_RETARGET = {
+    "horizon_client_input::input::modify_input": "sunrise_game_data::move_input::modify_input",
+    "horizon_client_lib::clock::FixedStep::advance": "sunrise_sim::clock::FixedStep::advance",
+    "horizon_client_lib::motion::MotionWorld<'_,'_,'_>::move_self": "sunrise_sim::motion::MotionWorld<'_,'_,'_>::move_self",
+}
 
 
 def read(path):
@@ -248,6 +255,8 @@ def hmod_manifest(target):
     # Starling's adoption step rewrites.
     text = text.replace("crates/horizon-", "crates/sunrise-")
     text = text.replace("horizon_client::", "sunrise_client::")
+    for old, new in HMOD_MIXIN_RETARGET.items():
+        text = text.replace(old, new)
     mod = tomllib.loads(text)
     if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
         raise ValueError("client/sunset is not Sunset's native .hmod package")
@@ -282,6 +291,8 @@ def stage_hmod(out, target):
             # Starling builds against Sunrise's crate layout, so point modules and mixins there.
             text = text.replace("crates/horizon-", "crates/sunrise-")
             text = text.replace("horizon_client::", "sunrise_client::")
+            for old, new in HMOD_MIXIN_RETARGET.items():
+                text = text.replace(old, new)
             # Drop mixins whose targets are not replaceable on stock Sunrise/Starling.
             mod = tomllib.loads(text)
             mod["native"]["mixin"] = [row for row in mod["native"]["mixin"]
