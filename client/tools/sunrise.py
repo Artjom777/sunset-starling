@@ -23,7 +23,7 @@ FORMATS = {"smod", "hmod"}
 # Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
 # cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
 # Horizon fork patches and are skipped for every .hmod target.
-HMOD_SKIP_MIXINS = {"speed_move", "legacy_speed_jump", "client_brand"}
+HMOD_SKIP_MIXINS = {"speed_move", "legacy_speed_jump", "client_brand", "noslow", "timer"}
 
 
 def read(path):
