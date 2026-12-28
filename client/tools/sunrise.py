@@ -20,6 +20,11 @@ TARGET_KEYS = {"name", "applies_to", "platform", "format", "icon", "skip_modules
 PLATFORMS = {"desktop", "android"}
 FORMATS = {"smod", "hmod"}
 
+# Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
+# cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
+# Horizon fork patches and are skipped for every .hmod target.
+HMOD_SKIP_MIXINS = {"speed_move", "legacy_speed_jump", "client_brand", "noslow", "timer"}
+
 
 def read(path):
     return path.read_text(encoding="utf-8")
@@ -37,13 +42,38 @@ def rename(text):
 
 
 def rust(text):
-    """Crate names and the nightly's explicit side and collision provider."""
+    """Crate names and the nightly's explicit side and collision provider (Sunrise .smod target)."""
     text = rename(text).replace("horizon-lan", "sunrise-lan").replace("horizon-local", "sunrise-local")
     text = text.replace("horizon-mods/", "sunrise-mods/").replace(".horizon-mod-data/", ".sunrise-mod-data/")
     text = text.replace("game.player_entity_collisions()",
                         "game.entity_collisions(crate::game::collision_source::Mover::Player)")
     return text.replace("sunrise_client::motion::MotionWorld {\n",
                         "sunrise_client::motion::MotionWorld {\n            side: &game_side!(game),\n")
+
+
+def rust_starling(text):
+    """Starling-specific transformations on top of the base rust() pass."""
+    text = rust(text)
+    # Starling 0.9.x renamed the client game type to ClientGame and moved game modules into
+    # the gameplay crate, so support modules now live under game_client.
+    text = text.replace("use super::Game;", "use crate::game::ClientGame as Game;")
+    text = text.replace("use super::{Game, Screen};",
+                        "use crate::game::ClientGame as Game;\nuse sunrise_gameplay_common::game::Screen;")
+    text = text.replace("super::Game", "crate::game::ClientGame")
+    text = text.replace("super::Screen", "sunrise_gameplay_common::game::Screen")
+    text = text.replace("super::State", "sunrise_gameplay_common::game::fishing_common::State")
+    text = text.replace("super::Hit", "sunrise_gameplay_common::hit::Hit")
+    text = text.replace("super::Dim", "sunrise_gameplay_common::game::Dim")
+    text = text.replace("super::BlockEntity", "sunrise_level::containers::BlockEntity")
+    text = text.replace("super::remote", "crate::game::client_side::remote_client")
+    text = text.replace("super::agent", "crate::game::agent")
+    text = text.replace("super::fishing::", "super::")
+    text = text.replace("super::spear::", "super::")
+    text = text.replace("crate::game::Game", "crate::game::ClientGame")
+    text = text.replace("Game<'_>", "ClientGame<'_>")
+    text = text.replace("crate::game::sunset_", "crate::game::game_client::sunset_")
+    text = text.replace("crate::game::remote", "crate::game::client_side::remote_client")
+    return text
 
 
 def unique(rows, kind):
@@ -213,14 +243,31 @@ def hmod_manifest(target):
     text = read(SOURCE / "horizon-mod.toml")
     if "for Horizon" in text:
         text = text.replace("for Horizon", f"for {target['applies_to']}")
+    # Starling builds against Sunrise's crate layout and API names.  Rewrite those in the
+    # manifest text (paths and mixin targets/bindings) while keeping the Horizon pin line, which
+    # Starling's adoption step rewrites.
+    text = text.replace("crates/horizon-", "crates/sunrise-")
+    text = text.replace("horizon_client::", "sunrise_client::")
     mod = tomllib.loads(text)
     if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
         raise ValueError("client/sunset is not Sunset's native .hmod package")
+    # Starling/Sunrise stock lacks replaceable targets for a few fork-only mixins.
+    native = mod["native"]
+    native["mixin"] = [row for row in native["mixin"] if row["id"] not in HMOD_SKIP_MIXINS]
     return mod
 
 
 def stage_hmod(out, target):
-    """Stage client/sunset as the flat Horizon .hmod package that Starling and Android ports load."""
+    """Stage client/sunset as the flat Horizon .hmod package that Starling and Android ports load.
+
+    The package is a Horizon mod on disk, but Starling 0.9.3 is built on Sunrise and its build
+    service only accepts bundles that use Sunrise's crate names and API.  The adoption step that
+    Starling runs on import rewrites crate names in source files and the Horizon pin, but not the
+    module file paths or mixin targets in the manifest, and it does not fix APIs that changed
+    between Horizon and Sunrise.  Apply those fixes here so the adopted mod compiles; the manifest
+    keeps the Horizon pin line so adoption can rewrite it, and keeps the Horizon file name so
+    adoption detects the package as a Horizon mod.
+    """
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "Cargo.toml", "horizon-mod.toml", "src", "assets"], cwd=SOURCE)
     files = sorted(name for name in tracked.decode("utf-8").split("\0") if name)
@@ -229,12 +276,26 @@ def stage_hmod(out, target):
     for name in files:
         dest = out / name
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if name == "horizon-mod.toml":
+            text = read(SOURCE / name).replace("\r\n", "\n")
+            text = text.replace("for Horizon", f"for {target['applies_to']}")
+            # Starling builds against Sunrise's crate layout, so point modules and mixins there.
+            text = text.replace("crates/horizon-", "crates/sunrise-")
+            text = text.replace("horizon_client::", "sunrise_client::")
+            # Drop mixins whose targets are not replaceable on stock Sunrise/Starling.
+            mod = tomllib.loads(text)
+            mod["native"]["mixin"] = [row for row in mod["native"]["mixin"]
+                                       if row["id"] not in HMOD_SKIP_MIXINS]
+            text = encode(mod)
+            dest.write_text(text, encoding="utf-8", newline="\n")
+            continue
         data = (SOURCE / name).read_bytes()
         if dest.suffix in (".rs", ".toml", ".json", ".txt", ".md"):
             data = data.replace(b"\r\n", b"\n")
-        if name == "horizon-mod.toml":
-            data = read(SOURCE / name).replace("\r\n", "\n").replace(
-                "for Horizon", f"for {target['applies_to']}").encode("utf-8")
+        if name.endswith(".rs"):
+            text = data.decode("utf-8")
+            text = rust_starling(text)
+            data = text.encode("utf-8")
         dest.write_bytes(data)
     write(out / "LICENSE", read(CLIENT.parent / "LICENSE"))
 

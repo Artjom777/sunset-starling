@@ -1,5 +1,4 @@
-# Other Android launchers and ports that load Horizon .hmod native mods
-# (Starling forks, Horizon Android ports and compatible launchers).
+# Other Android launchers and ports that load Horizon .hmod native mods.
 name = "Android launchers"
 applies_to = "compatible Android launchers"
 platform = "android"

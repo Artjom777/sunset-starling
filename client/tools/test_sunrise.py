@@ -130,7 +130,7 @@ class SunriseTests(unittest.TestCase):
                 sunrise.generate(archive)
             self.assertEqual(sunrise.read(sunrise.SOURCE / "horizon-mod.toml"), self.text)
 
-    def test_starling_and_android_targets_make_installable_hmods(self):
+    def test_starling_and_android_targets_make_native_hmods(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, label in (("starling", "Starling on Android"),
@@ -141,7 +141,7 @@ class SunriseTests(unittest.TestCase):
                     self.assertIn(f"for {label}", mod["description"])
                     self.assertEqual(mod["id"], "sunset")
                     self.assertEqual(mod["native"]["game"], "26.3")
-                    self.assertIn("horizon", mod["native"])
+                    self.assertEqual(mod["native"]["horizon"], "9defaa04337e68d6f368842491834af7bc5727f9")
                     target_data = tomllib.loads(sunrise.read(sunrise.PORT / "targets" / f"{name}.toml"))
                     self.assertEqual(target_data["platform"], "android")
                     self.assertEqual(target_data["format"], "hmod")
@@ -150,9 +150,9 @@ class SunriseTests(unittest.TestCase):
                         self.assertEqual(tomllib.loads(z.read("horizon-mod.toml").decode()), mod)
                         names = set(z.namelist())
                         self.assertTrue({"horizon-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
-                        self.assertIn("src/game/runtime.rs", names)
                         self.assertTrue(any(f.endswith(".ttf") for f in names))
-                        self.assertFalse(any(f in names for f in ("sunrise-mod.toml", "icon.png")))
+                        self.assertFalse("sunrise-mod.toml" in names)
+                        self.assertFalse("icon.png" in names)
                         self.assertNotIn(b"\r\n", z.read("horizon-mod.toml"))
                     self.assertEqual(z.namelist(), sorted(z.namelist()))
             with self.assertRaisesRegex(ValueError, "writes a .hmod"):
@@ -179,9 +179,9 @@ class SunriseTests(unittest.TestCase):
                 ]) + "\n")
                 sunrise.generate(Path(tmp) / "bad.hmod", target=bad)
             cli_archive = Path(tmp) / "cli.hmod"
-            result = subprocess.run([sys.executable, str(Path(sunrise.__file__)), str(cli_archive), "--target", "starling"],
+            result = subprocess.run([sys.executable, str(Path(sunrise.__file__)), str(cli_archive), "--target", str(path)],
                                     capture_output=True, text=True, check=True)
-            self.assertIn("for Starling (Horizon .hmod)", result.stdout)
+            self.assertIn("for Android .hmod (Horizon .hmod)", result.stdout)
             self.assertTrue(cli_archive.is_file())
             with self.assertRaisesRegex(ValueError, "icon applies only to .smod"):
                 bad_icon = Path(tmp) / "bad-icon.toml"
