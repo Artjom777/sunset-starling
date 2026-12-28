@@ -476,7 +476,8 @@ plugins you wrote, read or trust. What plugins must do on Panic: [docs/hard-pani
 
 Horizon remains the default. The [experimental Sunrise port](client/docs/sunrise.md) builds a separate
 native source package for Sunrise 26.3 nightly `9425651` from the same Sunset sources. Its target profiles build
-`.smod` packages for desktop Sunrise and `.hmod` packages for Starling and other Horizon-compatible Android launchers.
+Sunrise native `.smod` packages for desktop Sunrise, Starling 0.9+ and other compatible Android launchers; a
+custom target with `format = "hmod"` builds a Horizon `.hmod` package for older Horizon-based launchers.
 
 The repository is a cargo workspace:
 - `client/`: Sunset (the mod in `client/mixins/`, the Baritone engine, `tools/`, `horizon-native.json` and the

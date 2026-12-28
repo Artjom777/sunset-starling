@@ -1,9 +1,9 @@
-# Starling and Android ports on Horizon's native mod API. They import the flat
-# .hmod package (horizon-mod.toml and client/sunset sources) and compile it for the phone.
+# Starling 0.9 and later are built on Sunrise and load Sunrise native mods:
+# a flat .smod package with sunrise-mod.toml, Cargo.toml and Rust sources.
 name = "Starling"
 applies_to = "Starling on Android"
 platform = "android"
-format = "hmod"
+format = "smod"
 icon = false
 skip_modules = []
 skip_mixins = []

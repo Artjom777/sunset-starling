@@ -30,25 +30,26 @@ only in a temporary folder beside the output. Stale rules, patch conflicts and e
 ### Targets: Sunrise, Starling and other Android launchers
 
 `--target` selects the launcher package target and its format. `sunrise` is the default desktop target: it
-writes a Sunrise `.smod` package from the port. `starling` and `android` write a flat Horizon `.hmod` package
-from [`client/sunset`](../sunset/), with `horizon-mod.toml`, Cargo project, sources and assets.
+writes a Sunrise `.smod` package from the port. `starling` and `android` also write a Sunrise native `.smod`
+package from the port, for Starling 0.9+ (built on Sunrise) and other compatible Android launchers: it has
+`sunrise-mod.toml` with `[native] sunrise`, a Cargo project, selected sources and assets.
 
 ```sh
-python client/tools/sunrise.py dist/sunset-starling.hmod --target starling
-python client/tools/sunrise.py dist/sunset-android.hmod --target android
+python client/tools/sunrise.py dist/sunset-starling.smod --target starling
+python client/tools/sunrise.py dist/sunset-android.smod --target android
 ```
 
-The Android targets change the manifest description to name the launcher. They do not use `icon.png` and do
-not use the Sunrise `pin.toml` overrides: the `.hmod` is the Horizon-API package that Android ports compile and
-repin for their own game build. Target files live in [`sunrise/targets/`](../sunrise/targets/), and
-`--target PATH_TO_TARGET.toml` accepts a target file from another launcher project. For `.smod` targets, a
-target file can add a 512 x 512 `icon.png` and exclude modules, mixins or core sources; the `.hmod` format
-packages the full `client/sunset` source tree without an icon.
+The Android targets change the manifest description to name the launcher and do not add `icon.png`. Target
+files live in [`sunrise/targets/`](../sunrise/targets/), and `--target PATH_TO_TARGET.toml` accepts a target
+file from another launcher project. A target file can add a 512 x 512 `icon.png` and exclude modules, mixins or
+core sources. A target with `format = "hmod"` writes a flat Horizon `.hmod` package from
+[`client/sunset`](../sunset/) with `horizon-mod.toml` instead, for older Horizon-based Android launchers; it
+does not use `icon.png` or the Sunrise pin overrides.
 
 A Sunrise target uses the source pin in [pin.toml](../sunrise/pin.toml). A launcher built on another Sunrise
-commit needs its own pin and compatibility review before a `.smod` package can compile there. Other Rust
-Minecraft clients without Sunrise's native mod API (for example Torch or PommeMC) cannot load a `.smod`
-package, and they cannot load an `.hmod` either.
+commit needs its own pin and compatibility review before a `.smod` package can compile there. Horizon-based
+launchers that still load `.hmod` can use a custom target with `format = "hmod"`. Other Rust Minecraft clients
+without Sunrise's native mod API (for example Torch or PommeMC) cannot load a `.smod` package.
 
 ## Install on desktop
 
@@ -109,32 +110,32 @@ The Horizon launcher and release pipeline stay unchanged.
 
 ### Android: Starling and other Horizon-compatible launchers
 
-Starling and Android ports that use Horizon's native mod API load a flat `.hmod` package. The `starling` and
-`android` targets build that package from `client/sunset`.
+Starling 0.9 and later are built on Sunrise and load Sunrise native mods: a flat `.smod` package with
+`sunrise-mod.toml` (`[native] sunrise`), `Cargo.toml` and Rust sources. The `starling` and `android` targets
+build that native mod package from the Sunrise port.
 
 1. Build the archive and copy it to the phone (or download it there):
 
    ```sh
-   python client/tools/sunrise.py dist/sunset-starling.hmod --target starling
+   python client/tools/sunrise.py dist/sunset-starling.smod --target starling
    ```
 
-2. Open the `.hmod` with Starling or the other launcher. The launcher imports it and shows it under
-   **Options > Mods**.
-3. Turn Sunset on and tap **Compile**. The launcher's build service compiles the native mods for the exact
-   app build and the phone restarts with that library. It needs a connection, 64-bit ARM, and a new Compile
-   after each launcher update. The first Compile can take minutes while the build service wakes.
+2. Open the `.smod` with Starling or the other launcher. It shows up under **Options > Mods** as a native mod.
+3. Turn Sunset on and tap **Compile**. Starling's build service compiles the native mods for the exact app
+   build and the phone restarts with that library. It needs a connection, 64-bit ARM, and a new Compile after
+   each launcher update. The first Compile can take minutes while the build service wakes.
 4. In a world, open chat with the on-screen chat button and type `.menu` to open Sunset's menu. A keyboard or
 gamepad can also use Right Shift and the controller bindings where the game supports them.
 
-For another launcher, build with `--target android`, or give a target TOML file with `--target` and
-`format = "hmod"`. The other launcher must accept Horizon `.hmod` native mods and compile them against its own
-game build. Starling forks, Horizon Android ports and compatible launchers are this route; `.hnmod` bundles,
-Sunrise-only `.smod` packages and Java mods do not load there.
+For another Sunrise-based Android launcher, build with `--target android`. Older Horizon-based Android
+launchers that load `.hmod` need a target TOML file with `format = "hmod"` passed to `--target`; that writes the
+Horizon `.hmod` package from `client/sunset` instead. `.hnmod` bundles, content-only packages and Java mods do
+not load as native mods in Starling.
 
-The `.hmod` layout, manifest, sources and line endings are checked offline. The Android build service and the
+The `.smod` layout, manifest, sources and line endings are checked offline. Starling's build service and the
 touch UI were not run by the Sunset repository checks, so a device test with the target launcher is still
-needed. If the launcher uses another Horizon commit, its build service must repin and adapt the package; check
-its Compile log for the error if the API changed.
+needed. Starling builds on its own Sunrise commit and may repin or adapt the package; check its Compile log
+for the error if the API changed.
 
 
 ## Check a pin

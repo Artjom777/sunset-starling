@@ -130,33 +130,35 @@ class SunriseTests(unittest.TestCase):
                 sunrise.generate(archive)
             self.assertEqual(sunrise.read(sunrise.SOURCE / "horizon-mod.toml"), self.text)
 
-    def test_starling_and_android_targets_make_installable_hmods(self):
+    def test_starling_and_android_targets_make_native_smods(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name, label in (("starling", "Starling on Android"),
                                 ("android", "compatible Android launchers")):
                 with self.subTest(target=name):
-                    archive = root / f"{name}.hmod"
+                    archive = root / f"{name}.smod"
                     mod = sunrise.generate(archive, target=name)
                     self.assertIn(f"for {label}", mod["description"])
                     self.assertEqual(mod["id"], "sunset")
                     self.assertEqual(mod["native"]["game"], "26.3")
-                    self.assertIn("horizon", mod["native"])
+                    self.assertEqual(mod["native"]["sunrise"], self.pin["sunrise"])
+                    self.assertNotIn("horizon", mod["native"])
                     target_data = tomllib.loads(sunrise.read(sunrise.PORT / "targets" / f"{name}.toml"))
                     self.assertEqual(target_data["platform"], "android")
-                    self.assertEqual(target_data["format"], "hmod")
+                    self.assertEqual(target_data["format"], "smod")
                     with zipfile.ZipFile(archive) as z:
                         self.assertIsNone(z.testzip())
-                        self.assertEqual(tomllib.loads(z.read("horizon-mod.toml").decode()), mod)
+                        self.assertEqual(tomllib.loads(z.read("sunrise-mod.toml").decode()), mod)
                         names = set(z.namelist())
-                        self.assertTrue({"horizon-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
-                        self.assertIn("src/game/runtime.rs", names)
+                        self.assertTrue({"sunrise-mod.toml", "Cargo.toml", "src/lib.rs", "LICENSE"} <= names)
+                        self.assertIn("sunrise-mod-api", tomllib.loads(z.read("Cargo.toml").decode())["dependencies"])
+                        self.assertTrue({"src/game/runtime.rs", "src/mixins/tick.rs"} <= names)
                         self.assertTrue(any(f.endswith(".ttf") for f in names))
-                        self.assertFalse(any(f in names for f in ("sunrise-mod.toml", "icon.png")))
-                        self.assertNotIn(b"\r\n", z.read("horizon-mod.toml"))
+                        self.assertFalse(any(f in names for f in ("horizon-mod.toml", "icon.png")))
+                        self.assertNotIn(b"\r\n", z.read("sunrise-mod.toml"))
                     self.assertEqual(z.namelist(), sorted(z.namelist()))
-            with self.assertRaisesRegex(ValueError, "writes a .hmod"):
-                sunrise.generate(root / "wrong.smod", target="starling")
+            with self.assertRaisesRegex(ValueError, "writes a .smod"):
+                sunrise.generate(root / "wrong.hmod", target="starling")
 
     def test_custom_hmod_target(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -179,9 +181,9 @@ class SunriseTests(unittest.TestCase):
                 ]) + "\n")
                 sunrise.generate(Path(tmp) / "bad.hmod", target=bad)
             cli_archive = Path(tmp) / "cli.hmod"
-            result = subprocess.run([sys.executable, str(Path(sunrise.__file__)), str(cli_archive), "--target", "starling"],
+            result = subprocess.run([sys.executable, str(Path(sunrise.__file__)), str(cli_archive), "--target", str(path)],
                                     capture_output=True, text=True, check=True)
-            self.assertIn("for Starling (Horizon .hmod)", result.stdout)
+            self.assertIn("for Android .hmod (Horizon .hmod)", result.stdout)
             self.assertTrue(cli_archive.is_file())
             with self.assertRaisesRegex(ValueError, "icon applies only to .smod"):
                 bad_icon = Path(tmp) / "bad-icon.toml"
