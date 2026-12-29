@@ -23,7 +23,7 @@ FORMATS = {"smod", "hmod"}
 # Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
 # cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
 # Horizon fork patches and are skipped for every .hmod target.
-HMOD_SKIP_MIXINS = {"client_brand"}
+HMOD_SKIP_MIXINS = {'sent_look', 'portal_after', 'radial_fills', 'radial_turn', 'radial_draw', 'seedcracker_incoming_boundary', 'streamer_name_tag', 'mouse_key', 'pad_menu_frame', 'debug_chat_signed', 'liquid_pick', 'press', 'pad_pointer_screen', 'radial_available', 'radial_commit', 'pad_targets', 'click', 'pad_back', 'pad_typing_screen', 'wall_hit', 'sky_shown', 'streamer_boss_bars', 'pad_menu_button', 'mount_hearts', 'sort', 'client_brand', 'sort_draw', 'tab_marks_local', 'portal_before', 'swing-hand', 'pad_pointer_step', 'fake_pack', 'sort_press', 'vanish_connect', 'multitask_click', 'screen_keys', 'gui_move_incoming_boundary', 'mob_hit', 'pad_button', 'pad_osk', 'radial_narrate', 'chunk_packet', 'zoom-fov', 'settings', 'streamer_action_bar', 'reach', 'zoom-turn', 'screen_keys_after', 'screen_move'}
 
 # Retarget fork-only mixins to the Starling modules where the same function is replaceable.
 HMOD_MIXIN_RETARGET = {
