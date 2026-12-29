@@ -23,7 +23,7 @@ FORMATS = {"smod", "hmod"}
 # Mixins whose targets are not marked replaceable in stock Sunrise/Starling, so they
 # cannot be applied to a Horizon .hmod adopted by those launchers.  They rely on
 # Horizon fork patches and are skipped for every .hmod target.
-HMOD_SKIP_MIXINS = {'sent_look', 'portal_after', 'radial_fills', 'radial_turn', 'radial_draw', 'seedcracker_incoming_boundary', 'streamer_name_tag', 'mouse_key', 'pad_menu_frame', 'debug_chat_signed', 'liquid_pick', 'press', 'pad_pointer_screen', 'radial_available', 'radial_commit', 'pad_targets', 'click', 'pad_back', 'pad_typing_screen', 'wall_hit', 'sky_shown', 'streamer_boss_bars', 'pad_menu_button', 'mount_hearts', 'sort', 'client_brand', 'sort_draw', 'tab_marks_local', 'portal_before', 'swing-hand', 'pad_pointer_step', 'fake_pack', 'sort_press', 'vanish_connect', 'multitask_click', 'screen_keys', 'gui_move_incoming_boundary', 'mob_hit', 'pad_button', 'pad_osk', 'radial_narrate', 'chunk_packet', 'zoom-fov', 'settings', 'streamer_action_bar', 'reach', 'zoom-turn', 'screen_keys_after', 'screen_move'}
+HMOD_SKIP_MIXINS = {'sent_look', 'portal_after', 'radial_fills', 'radial_turn', 'radial_draw', 'seedcracker_incoming_boundary', 'streamer_name_tag', 'mouse_key', 'pad_menu_frame', 'debug_chat_signed', 'liquid_pick', 'press', 'pad_pointer_screen', 'radial_available', 'radial_commit', 'pad_targets', 'click', 'pad_back', 'pad_typing_screen', 'wall_hit', 'sky_shown', 'streamer_boss_bars', 'pad_menu_button', 'mount_hearts', 'sort', 'client_brand', 'sort_draw', 'tab_marks_local', 'portal_before', 'swing-hand', 'pad_pointer_step', 'fake_pack', 'sort_press', 'vanish_connect', 'multitask_click', 'screen_keys', 'gui_move_incoming_boundary', 'mob_hit', 'pad_button', 'pad_osk', 'radial_narrate', 'chunk_packet', 'zoom-fov', 'settings', 'streamer_action_bar', 'reach', 'zoom-turn', 'screen_keys_after', 'screen_move', 'antibot_despawn', 'arm-pose', 'atmosphere_finish', 'block_outline_draw', 'chat_suggest_scroll', 'explode', 'gui_top', 'hand-item', 'hud', 'input_screen', 'menu_dark', 'mouse_after', 'mouse_before', 'place_recipe', 'profile_drop', 'rf_click', 'scoreboard', 'scoreboard_offset', 'sky_real', 'streamer_title', 'text', 'text_width', 'title', 'vanish_completions', 'water-tint', 'wheel', 'window_event', 'debug_chat', 'fog', 'menu_blur', 'overlay', 'particle-add', 'particle-push', 'patches', 'pause_dark', 'position_reminder', 'server_scan_config_channel', 'streamer_chat', 'sway', 'totem-pose', 'totem-tick'}
 
 # Retarget fork-only mixins to the Starling modules where the same function is replaceable.
 HMOD_MIXIN_RETARGET = {
@@ -260,9 +260,21 @@ def hmod_manifest(target):
     mod = tomllib.loads(text)
     if mod.get("id") != "sunset" or not isinstance(mod.get("native"), dict):
         raise ValueError("client/sunset is not Sunset's native .hmod package")
-    # Starling/Sunrise stock lacks replaceable targets for a few fork-only mixins.
+    # Apply the Sunrise pin's target/replace remapping so mixin targets point at replaceable
+    # functions on Starling (mirrors the .smod manifest() path).  Extras are .smod-only.
+    pin = tomllib.loads(read(PORT / "pin.toml"))
     native = mod["native"]
-    native["mixin"] = [row for row in native["mixin"] if row["id"] not in HMOD_SKIP_MIXINS]
+    result = []
+    for row in native["mixin"]:
+        name = row["id"]
+        if name in HMOD_SKIP_MIXINS:
+            continue
+        if name in pin["targets"]:
+            row["target"] = pin["targets"][name]
+        if name in pin["replace"]:
+            row = {"id": name, "helper": row["helper"], **pin["replace"][name]}
+        result.append(row)
+    native["mixin"] = result
     return mod
 
 
@@ -293,10 +305,20 @@ def stage_hmod(out, target):
             text = text.replace("horizon_client::", "sunrise_client::")
             for old, new in HMOD_MIXIN_RETARGET.items():
                 text = text.replace(old, new)
-            # Drop mixins whose targets are not replaceable on stock Sunrise/Starling.
+            # Apply the Sunrise pin's target/replace remapping and drop non-replaceable mixins.
             mod = tomllib.loads(text)
-            mod["native"]["mixin"] = [row for row in mod["native"]["mixin"]
-                                       if row["id"] not in HMOD_SKIP_MIXINS]
+            pin = tomllib.loads(read(PORT / "pin.toml"))
+            result = []
+            for row in mod["native"]["mixin"]:
+                name = row["id"]
+                if name in HMOD_SKIP_MIXINS:
+                    continue
+                if name in pin["targets"]:
+                    row["target"] = pin["targets"][name]
+                if name in pin["replace"]:
+                    row = {"id": name, "helper": row["helper"], **pin["replace"][name]}
+                result.append(row)
+            mod["native"]["mixin"] = result
             text = encode(mod)
             dest.write_text(text, encoding="utf-8", newline="\n")
             continue
